@@ -178,5 +178,15 @@ denenmeli. Her biri için ayrı issue açılması önerilir.
    root olmadan da okunabiliyor. Bu bir yanlış alarm değil, ama raporda
    yardımcı aracın gerekçesi yazılırken iki kurucu ayrımı belirtilmeli.
 
+6. **Doğrulama kapalıyken `sb_on_grub_changed` yanlış alarm verir.**
+   `MokSBStateRT` = 1 iken shim GRUB'u denetlemez; imzasız Pardus
+   GRUB'u bu yüzden açılır ve özetinin `MokListRT`'de olmaması
+   beklenen bir durumdur. Ama `mimari.md`'deki koşul ("Secure Boot
+   açık, GRUB imzasız ve özeti `MokListRT`'de yok") sağlandığı için
+   "açılıştan sonra diskteki GRUB değişmiş olmalı" uyarısı çıkar.
+   Öneri: `shim_validation_disabled` varken `sb_on_*` bulguları
+   üretilmesin. Bu durum #8'deki `shim_validation_disabled` kök
+   dizinine not edildi.
+
 Bulunan durumlardan 1, 2 ve 11 Pardus'a yapılacak durum bildiriminde
 (#19) kanıt olarak kullanılabilir.
