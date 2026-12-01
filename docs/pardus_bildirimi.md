@@ -1,0 +1,120 @@
+# Pardus'a durum bildirimi: taslak (#19)
+
+Durum: **taslak, gönderilmedi.** Gönderim kanalı ve gönderen ekipçe
+seçilecek (`/etc/os-release`: `BUG_REPORT_URL="https://talep.pardus.org.tr/"`;
+alternatif: forum.pardus.org.tr). Gönderildiğinde bağlantısı buraya ve
+rapora eklenecek.
+
+Dil, 19 Ekim kararına göre "hata" değil "tespit edilen durum"dur.
+
+---
+
+**Başlık:** Pardus 25.2: `grub-efi-amd64-signed` paketi imzalı GRUB
+içermiyor; Secure Boot açıkken önyükleme durumu
+
+Merhaba,
+
+TOBB ETÜ BİL461 dersi kapsamında pardus-about'a salt okunur bir
+"Önyükleme Sağlığı" modülü geliştirirken Pardus 25.2'nin UEFI Secure
+Boot zincirinde aşağıdaki durumu tespit ettik. Bilginize sunar,
+değerlendirmenizi rica ederiz.
+
+### Tespit edilen durum
+
+1. `yirmibes` deposundaki `grub-efi-amd64-signed 2.12-9+deb13u4pardus1`
+   paketi (ISO'da `2.12-9+deb13u2pardus1`) "Dummy package."
+   açıklamalı ve içinde EFI dosyası yok; yalnızca
+   `grub-efi-amd64-bin`'e bağımlı. Debian'ın imzalı paketi
+   (`1+2.12+9+deb13u4`) `yirmibes-deb` deposunda duruyor, ancak sürüm
+   karşılaştırmasında Pardus paketi önde olduğu için kurulmuyor.
+2. Pardus 25.2 XFCE ISO'sundaki (`.disk/info`: 20260717-01:32)
+   `EFI/boot/grubx64.efi` imza tablosu içermiyor. Dosya, Pardus'un
+   `grub-efi-amd64-unsigned 2.12-9+deb13u2pardus1` paketindeki
+   `/usr/lib/grub/x86_64-efi/monolithic/gcdx64.efi` ile bayt bayt aynı.
+   `EFI/boot/bootx64.efi` ise Microsoft imzalı shim 16.1.
+3. Debian'ın `grub-install` yaması imzalı GRUB dosyası
+   (`/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed`) bulunmadığında
+   Secure Boot kipini kapatıyor; bu yüzden kurulu sistemde de
+   `EFI/pardus/grubx64.efi` imzasız olur ve shim kopyalanmaz.
+4. Pardus GRUB'unun `.sbat` bölümü `grub,5` bildiriyor
+   (`debian/sbat.pardus.csv.in`); Debian'ın aynı kaynaktan ürettiği
+   GRUB `grub,7` bildiriyor. shim 16.1'in gömülü SBAT seviyesi bugün
+   `grub,5` istediği için bu bir iptal durumu oluşturmuyor.
+5. Secure Boot açık bir UEFI sistemde (QEMU + OVMF, Microsoft anahtarları
+   kayıtlı) Pardus 25.2 XFCE ISO'su açılmıyor: shim
+   "Verification failed: (0x1A) Security Violation" hatası veriyor.
+6. `pardus-installer` (4.0.1) ile yapılan bir kurulumda EFI bölümünde
+   yalnızca imzasız `EFI/pardus/grubx64.efi` bulunuyor; shim ve
+   `EFI/BOOT/BOOTX64.EFI` yok, firmware girdisi doğrudan GRUB'u
+   gösteriyor. Bu sistemde Secure Boot açıldığında firmware GRUB'u
+   "Access Denied" ile reddediyor ve sistem açılmıyor; firmware'in
+   önyükleme girdileri silinirse (yedek önyükleyici olmadığı için)
+   Secure Boot kapalıyken de açılmıyor.
+7. Aynı kurulumda `/boot/efi` `/etc/fstab`'a `vfat,rw defaults` olarak
+   yazılıyor ve `fmask=0022,dmask=0022` ile bağlanıyor; EFI bölümü
+   tüm kullanıcılara okunabilir (Debian kurucusu `umask=0077` kullanır).
+
+### Kanıtlar
+
+```text
+$ apt-cache show grub-efi-amd64-signed=2.12-9+deb13u4pardus1 | grep -E '^(Version|Depends|Description)'
+Version: 2.12-9+deb13u4pardus1
+Depends: grub-efi-amd64-bin
+Description: Dummy package.
+
+$ apt-cache madison grub-efi-amd64-signed
+grub-efi-amd64-signed | 2.12-9+deb13u4pardus1 | http://depo.pardus.org.tr/pardus yirmibes/main amd64 Packages
+grub-efi-amd64-signed | 1+2.12+9+deb13u4      | http://depo.pardus.org.tr/pardus yirmibes-deb/main amd64 Packages
+
+$ sbverify --list EFI/boot/grubx64.efi        # ISO
+No signature table present
+
+$ sha256sum EFI/boot/grubx64.efi .../2.12-9+deb13u2pardus1/.../monolithic/gcdx64.efi
+0259ef21f4c4f715347b1c3b10fb3f6100d89dbecf796ee26fefaee98b02e935  EFI/boot/grubx64.efi
+0259ef21f4c4f715347b1c3b10fb3f6100d89dbecf796ee26fefaee98b02e935  .../gcdx64.efi
+```
+
+`debian/patches/install-signed.patch` (grub2 2.12-9+deb13u4pardus1):
+
+```c
+if (!efi_signed || !grub_util_is_regular (efi_signed))
+    uefi_secure_boot = 0;
+```
+
+Ekran görüntüleri: `docs/kanit/sb_on_iso_security_violation.png`,
+`docs/kanit/sb_on_iso_mok_management.png`,
+`docs/kanit/sb_on_installed_access_denied.png`.
+
+Kurulu sistemden (`pardus-installer` 4.0.1, Secure Boot kapalı):
+
+```text
+$ findmnt -no FSTYPE,OPTIONS /boot/efi
+vfat rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+
+$ ls -l /boot/efi/EFI/pardus/
+-rwxr-xr-x 1 root root 147456 Ara  1 15:05 grubx64.efi
+
+$ sbverify --list /boot/efi/EFI/pardus/grubx64.efi
+No signature table present
+
+$ efibootmgr -v | grep pardus
+Boot0003* pardus  HD(1,GPT,…)/File(\EFI\pardus\grubx64.efi)
+```
+
+Tüm ölçümler, yöntem ve yeniden üretme betikleri:
+<!-- depo bağlantısı: docs/dogrulama.md, tests/vm/ -->
+
+### Sorularımız
+
+- İmzalı GRUB paketinin boş bir paketle değiştirilmesi bilinçli bir
+  tercih mi (ör. Pardus'a özel yamalar nedeniyle)? Öyleyse Secure Boot
+  açık sistemler için önerilen yol nedir?
+- Kullanıcılara Secure Boot'u kapatmaları mı önerilmeli? Kurulu
+  sistemde shim zincirde olmadığı için GRUB özetini
+  `mokutil --import-hash` ile kaydetmek tek başına yetmiyor.
+- `pardus-installer`'ın `/boot/efi` için `umask=0077` ve
+  `grub-install --removable` ile yedek önyükleyici yazması
+  düşünülebilir mi?
+
+Teşekkürler.
+Alime Feyza Şahin, Sena Çoban, Kıvanç Taş
