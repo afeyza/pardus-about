@@ -48,6 +48,7 @@ yazılır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 |---|---|
 | [BIL461_Proje_Onerisi.pdf](BIL461_Proje_Onerisi.pdf) | Onaylanan proje önerisi: problem, mevcut araçlar, çözüm yaklaşımı, başarı ölçütleri, riskler, görev dağılımı |
 | [mimari.md](mimari.md) | Dosya yapısı, bileşenler arası JSON şeması, mimari kararlar ve gerekçeleri |
+| [kullanilabilirlik.md](kullanilabilirlik.md) | Kullanılabilirlik değerlendirmesi planı: görevler ve gözlenecekler (#15) |
 
 ## Dallar
 
