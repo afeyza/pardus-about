@@ -25,7 +25,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
-from util.boothealth import efivars, pe  # noqa: E402
+from util.boothealth import collect, efivars, pe  # noqa: E402
 
 try:
     import lief
@@ -121,46 +121,69 @@ def compare_files(paths):
 
 
 def mokutil_state():
-    """What mokutil says about the running system."""
+    """What mokutil says about the running system.
+
+    On firmware without Secure Boot support mokutil refuses to list
+    keys or SBAT revocations; those values are then None ("not
+    reported"), not empty.
+    """
     _, sb = run(["mokutil", "--sb-state"])
     _, enrolled = run(["mokutil", "--list-enrolled"])
     _, sbat = run(["mokutil", "--list-sbat-revocations"])
+    if "SbatLevelRT is empty" in sbat:
+        sbat = ""
+    supported = "doesn't support Secure Boot" not in sb
     sbat_lines = [line for line in sbat.splitlines()
                   if line and not line.startswith("sbat,")]
     return {
         "secure_boot": "SecureBoot enabled" in sb,
+        "setup_mode": "Setup Mode" in sb,
         "validation_disabled": "validation disabled" in sb.lower(),
-        "x509_count": len(re.findall(r"^\[key \d+\]", enrolled,
-                                     re.MULTILINE)) or
-        enrolled.count("SHA1 Fingerprint"),
+        "x509_count": (len(re.findall(r"^\[key \d+\]", enrolled,
+                                      re.MULTILINE))
+                       or enrolled.count("SHA1 Fingerprint"))
+        if supported else None,
         "sbat_components": {
             line.split(",")[0]: int(line.split(",")[1])
             for line in sbat_lines if line.count(",") >= 1
-        },
+        } if supported else None,
     }
 
 
 def compare_efivars(root):
-    ours = efivars.read_all(root)
+    """Compare what the module concludes (collect.py) with mokutil."""
+    variables = efivars.read_all(root)
+    firmware = collect.collect_firmware(root, variables)
+    shim = collect.collect_shim(variables)
     theirs = mokutil_state()
     rows = [
-        ("SecureBoot", ours["SecureBoot"]["value"], theirs["secure_boot"]),
-        ("MokSBStateRT (doğrulama kapalı)",
-         ours["MokSBStateRT"]["value"] is True,
+        ("Secure Boot açık", firmware["secure_boot"],
+         theirs["secure_boot"]),
+        ("Setup Mode", firmware["setup_mode"], theirs["setup_mode"]),
+        ("shim doğrulaması kapalı", shim["validation_disabled"] is True,
          theirs["validation_disabled"]),
-        ("MokListRT X.509 sayısı", ours["MokListRT"]["x509_count"],
+        ("MokListRT X.509 sayısı", variables["MokListRT"]["x509_count"],
          theirs["x509_count"]),
-        ("SbatLevelRT bileşenleri", ours["SbatLevelRT"]["components"],
+        ("SbatLevelRT bileşenleri", shim["sbat_level"],
          theirs["sbat_components"]),
     ]
-    print("| Değer | efivars.py | mokutil | Uyumlu |")
+    print("| Değer | modül | mokutil | Uyumlu |")
     print("|---|---|---|---|")
     mismatches = 0
     for name, mine, other in rows:
-        agree = mine == other
-        mismatches += not agree
+        if other is None:
+            verdict = "mokutil bildirmiyor"
+        elif mine is None and other in (0, {}):
+            # The variable does not exist (shim did not boot the system):
+            # the module says "unknown", mokutil prints an empty list.
+            verdict = "değişken yok"
+        elif mine == other:
+            verdict = "evet"
+        else:
+            verdict = "**HAYIR**"
+            mismatches += 1
         print("| {} | `{}` | `{}` | {} |".format(
-            name, mine, other, "evet" if agree else "**HAYIR**"))
+            name, mine, "–" if other is None else other, verdict))
     return mismatches
 
 

@@ -5,11 +5,14 @@ matrisi, yanlış alarm ve başarısızlık testleri) sonuçlarını toplar.
 "Doğrulanmış bulgular" tablosu, sapmalar belgesi yazıldığında oraya
 taşınmak üzere hazırlandı.
 
-Durum: 28 Kasım 2026. Kurulu bir Pardus 25.2 EFI sistemi henüz yok
-(aşağıdaki "Ortamlar"a bakınız). Her sonucun yanında nasıl elde
-edildiği yazılıdır:
+Durum: 1 Aralık 2026. 28 Kasım'daki kaynak koddan çıkarımlar, 1
+Aralık'ta gerçek UEFI firmware'i olan sanal makinelerde ve sanal
+makineye Pardus'un kendi kurucusuyla yapılan bir kurulumda ölçüldü.
+Her sonucun yanında nasıl elde edildiği yazılıdır:
 
 - **ölçüldü**: dosya ya da sistem üzerinde komut çalıştırılarak görüldü.
+- **VM'de ölçüldü**: aşağıdaki sanal makinelerde, açılış sırasında ya
+  da açılmış Pardus 25.2 içinde görüldü.
 - **kaynaktan**: Pardus paketlerinin kaynak kodu ya da yapılandırması
   okunarak çıkarıldı; kurulu sistemde ayrıca görülmesi gerekiyor.
 - **açık**: henüz yapılamadı.
@@ -21,7 +24,8 @@ edildiği yazılıdır:
 | Pardus 25.2 kapsayıcısı: resmî `pardus/yirmibes:2` imajı (`VERSION_ID="25.2"`), root olmadan `udocker` (proot kipi) ile | Pardus depolarından paket kurma, paketlerdeki EFI dosyaları ve çekirdek, `sbverify`, `pesign`, `mokutil` | Kendi çekirdeği, EFI değişkenleri, `/boot/efi`, açılış. Kapsayıcı hiçbir zaman EFI sistemi gibi davranamaz. |
 | Pardus 25.2 XFCE ISO'su (`.disk/info`: "Binary 20260717-01:32") | ISO'daki EFI dosyaları, canlı çekirdek, paket havuzu. Dosyalar ISO indirilmeden HTTP aralık istekleriyle okundu; paket ve dosya listeleri ISO'nun yanında yayımlanan `.packages` ve `.contents` dosyalarından | Kurulum sonrası durum |
 | Laboratuvar makinesi: gerçek UEFI donanım, Debian 13, Secure Boot kapalı | Gerçek `efivars`, `mokutil` karşılaştırması, root olmadan ESP erişimi, `pkexec` reddi | Pardus değil. shim paketi (`1.51~1+deb13u1+16.1-2~deb13u1`) ve çekirdek (`6.12.118-1`) Pardus'takiyle aynı sürüm; çekirdek dosyası bayt bayt aynı (aşağıda). |
-| Kurulu Pardus 25.2 EFI sanal makinesi | – | **Yok.** Laboratuvar makinesinde KVM yok (`/dev/kvm` yok); QEMU yalnızca yazılım öykünmesiyle (TCG) çalışır. Kurulum için kendi bilgisayarda VirtualBox ya da QEMU + OVMF gerekiyor. |
+| QEMU + OVMF sanal makineleri (KVM ile), Pardus 25.2 XFCE ISO'su (MD5 doğrulandı) | Gerçek UEFI firmware'i ve EFI değişkenleri: Secure Boot açık (Microsoft anahtarları), kapalı (anahtarlar kayıtlı), Setup Mode, Secure Boot desteği olmayan firmware, Legacy BIOS (SeaBIOS). Canlı oturumda ve kurulu sistemde modülün kendisi çalıştırıldı. Betikler: `tests/vm/` | Gerçek donanım firmware'i değil; OVMF, Pardus'un hedeflediği çoğu bilgisayardaki firmware ile aynı UEFI kurallarını uygular. |
+| Sanal makineye kurulu Pardus 25.2 | `pardus-installer` 4.0.1'in kurulum motoru, GUI'nin "otomatik kurulum" değerleriyle (tüm disk, ext4, Türkçe klavye) çalıştırıldı; ardından kurulu sistem açıldı | Debian kurucusu ("Graphical Installer") yolu denenmedi |
 
 Kapsayıcıyı yeniden kurmak için:
 
@@ -51,28 +55,34 @@ yazamıyor). Çekirdek dosyası paket açılarak alındı:
 | 1 | Paket adları Pardus 25.2'de `shim-signed` ve `grub-efi-amd64-signed` mi? | İki paket de bu adla var. **Ancak Pardus'un `grub-efi-amd64-signed` paketi (`2.12-9+deb13u4pardus1`, ISO'da `2.12-9+deb13u2pardus1`) içi boş bir pakettir**: açıklaması "Dummy package.", içinde hiçbir EFI dosyası yok, yalnızca `grub-efi-amd64-bin`'e bağımlı. Debian'ın gerçek imzalı paketi (`1+2.12+9+deb13u4`) `yirmibes-deb` deposunda duruyor, ama sürüm karşılaştırmasında Pardus paketi önde olduğu için (`2.12-…` > `1+2.12…`) kurulmuyor. | ölçüldü: `apt-cache madison`, `dpkg -L`, `dpkg-deb -c` |
 | 2 | ISO'daki `grubx64.efi` imzalı mı? | Hayır, imza tablosu yok (`pe.py`, `sbverify`, `pesign` aynı sonucu veriyor). Dosya, Pardus'un `grub-efi-amd64-unsigned 2.12-9+deb13u2pardus1` paketindeki `/usr/lib/grub/x86_64-efi/monolithic/gcdx64.efi` ile bayt bayt aynı (SHA-256 `0259ef21…e935`). Debian'da aynı dosyanın imzalı sürümü (`gcdx64.efi.signed`) var. | ölçüldü |
 | 3 | ISO'daki `bootx64.efi` ne? | `shim-signed 1.51~1+deb13u1+16.1-2~deb13u1` paketindeki `shimx64.efi.signed` ile aynı (SHA-256 `e103c5d0…397b`). İki imza var: Microsoft UEFI CA 2011 ve Microsoft UEFI CA 2023. `mmx64.efi` Debian imzalı. Depodaki `tests/fixtures/efi/` dosyaları ISO'dakilerle aynı. | ölçüldü |
-| 4 | Kurulu `grubx64.efi` imzalı mı, özeti paketteki dosyayla aynı mı? | Kurulu dosya bir paketten kopyalanmıyor, kurulumda `grub-install` tarafından üretiliyor. Debian'ın `grub-install` yaması, `/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed` yoksa Secure Boot kipini kapatıyor (`uefi_secure_boot = 0`) ve imzasız, o makineye özel bir GRUB yazıyor. Pardus'ta bu dosya yok (bulgu 1). Yani kurulu GRUB imzasız ve özeti makineden makineye değişebilir; paketteki bir dosyayla karşılaştırılamaz. | kaynaktan: `grub2_2.12-9+deb13u4pardus1`, `debian/patches/install-signed.patch` |
-| 5 | Kurulu sistemde shim EFI bölümüne kopyalanıyor mu? | Büyük olasılıkla hayır. Aynı yama, imzalı GRUB yoksa shim'i de kopyalamıyor. Ayrıca `pardus-installer` (ISO'da 4.0.1) hedefe yalnızca `grub-efi-amd64`, `-bin` ve `-unsigned` paketlerini kuruyor; canlı sistemin paket listesinde `shim-signed` yok. Sonuç: yardımcı araç kurulu bir Pardus'ta `shim` için `missing` bildirecek. | kaynaktan: `scripts/fetch-pkg-debian.sh`, ISO `.packages` |
-| 6 | EFI bölümündeki dizin adı `EFI/pardus` mu? | Evet. `pardus-installer` `grub-install --bootloader-id=pardus` çalıştırıyor (`configs/config.yaml`: `distro_codename: pardus`); başarısız olursa `--removable` ile `EFI/BOOT/BOOTX64.EFI`'ye yazıyor. Debian kurucusu yolunda da `GRUB_DISTRIBUTOR` "Pardus GNU/Linux" olduğundan dizin `pardus` oluyor. Yardımcı aracın yolları doğru. | kaynaktan; kapsayıcıda `/etc/default/grub` ölçüldü |
-| 7 | `/boot/efi` izinleri ve bağlama seçenekleri | `pardus-installer` `/etc/fstab`'a `/boot/efi` için `umask`/`fmask` olmadan `defaults` yazıyor. FAT dosya sistemi bu durumda bağlayan sürecin umask'ını (genellikle `0022`) kullanır, yani **EFI bölümü normal kullanıcıya okunabilir** olur. Debian kurucusu (ISO'da `install/` altında, ayrı bir seçenek) `umask=0077` yazar; bu laboratuvar makinesinde de `fmask=0077,dmask=0077` görüldü ve normal kullanıcı `/boot/efi/EFI`'ye giremedi. | kaynaktan (`installer.py`, `write_fstab`); Debian tarafı ölçüldü. Kurulu Pardus'ta `findmnt /boot/efi` ile görülmeli: **açık** |
+| 4 | Kurulu `grubx64.efi` imzalı mı, özeti paketteki dosyayla aynı mı? | **İmzasız** (`sbverify`: "No signature table present"). Dosya bir paketten kopyalanmıyor; kurulumda `grub-install` tarafından üretiliyor (147 456 bayt, SHA-256 `349f0e4e…7d9a`, hiçbir paketteki dosyayla aynı değil). Neden: Debian'ın `grub-install` yaması `/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed` yoksa Secure Boot kipini kapatıyor (`uefi_secure_boot = 0`); Pardus'ta bu dosya yok (bulgu 1). | VM'de ölçüldü; neden kaynaktan (`debian/patches/install-signed.patch`) |
+| 5 | Kurulu sistemde shim EFI bölümüne kopyalanıyor mu? | **Hayır.** EFI bölümünde yalnızca `EFI/pardus/grubx64.efi` var; `shimx64.efi`, `mmx64.efi` ve `EFI/BOOT/BOOTX64.EFI` yok. `shim-signed` ve `grub-efi-amd64-signed` kurulu değil. Firmware'deki `pardus` önyükleme girdisi doğrudan `\EFI\pardus\grubx64.efi`'yi gösteriyor; shim zincirde hiç yok, bu yüzden `MokListRT` ve `SbatLevelRT` değişkenleri de yok. Yardımcı araç `shim` ve `fallback` için `missing` bildiriyor. | VM'de ölçüldü (`efibootmgr -v`, `ls /boot/efi`, `dpkg -l`) |
+| 6 | EFI bölümündeki dizin adı `EFI/pardus` mu? | Evet. Kurucu günlüğü: `grub-install --bootloader-id=pardus --force /dev/vda` ("Installation finished. No error reported."). Yardımcı aracın yolları doğru. | VM'de ölçüldü (`/var/log/pardus-installer.log`) |
+| 7 | `/boot/efi` izinleri ve bağlama seçenekleri | `/etc/fstab`: `UUID=… /boot/efi  vfat,rw defaults 0 1`. Bağlama: `fmask=0022,dmask=0022`, dosyalar `-rwxr-xr-x`. **EFI bölümü normal kullanıcıya okunabilir**: yardımcı araç normal kullanıcıyla çalıştırıldığında root ile aynı sonucu verdi. Debian kurucusu `umask=0077` yazar (laboratuvar makinesinde `fmask=0077,dmask=0077`, normal kullanıcı `/boot/efi/EFI`'ye giremedi). | VM'de ölçüldü (`findmnt`, `ls -l`); Debian tarafı ölçüldü |
 | 8 | `/boot/vmlinuz-*` izinleri ve imzası | Paket içinde `-rw-r--r-- root/root` (normal kullanıcı okuyabilir). Çekirdek `linux-signed-amd64` kaynak paketinden, "Debian Secure Boot Signer 2022 - linux" ile imzalı. Pardus'un `6.12.118-1` çekirdeği Debian 13'ünkiyle bayt bayt aynı (SHA-256 `f080f76a…0b2d`). | ölçüldü |
 | 9 | Canlı USB'de çekirdeğin adı | ISO'da hem `/live/vmlinuz` hem `/live/vmlinuz-6.12.95+deb13-amd64` var (canlı sistemde `/run/live/medium/live/`). `collect.py` önce `vmlinuz`'u seçiyor; bu doğru. Canlı çekirdek de Debian imzalı. | ölçüldü (ISO) |
 | 10 | `efivars.py` sonucu `mokutil` ile aynı mı? | Evet, gerçek donanımda dört değerde de aynı (aşağıdaki tablo). `MokListRT` tek bir X.509 içeriyor (Debian Secure Boot CA, shim'in gömülü sertifikası). `SbatLevelRT` yalnızca `sbat,1,2021030218` başlığından ibaret, yani `sbat_level` `{}` oluyor; `mokutil --list-sbat-revocations` de aynı satırı veriyor. | ölçüldü (Debian 13, aynı shim) |
 | 11 | GRUB'un SBAT sürümü | Pardus GRUB'unun `.sbat` bölümü `grub,5` diyor; Debian'ın aynı kaynaktan ürettiği GRUB `grub,7` diyor (Pardus `debian/sbat.pardus.csv.in` dosyasını kullanıyor). shim 16.1'in gömülü SBAT seviyesi (`previous` ve `latest`) `grub,5` istiyor; yani Pardus GRUB'u bugün **iptal edilmiş sayılmıyor**, ancak tam sınırda. | ölçüldü (`.sbat`, `.sbatlevel` bölümleri); kaynaktan |
+| 12 | Secure Boot açıkken ISO açılıyor mu? | **Hayır.** shim imzasız GRUB'u reddediyor: "Verification failed: (0x1A) Security Violation". OK'e basınca shim MOK yönetimini (`mmx64.efi`) açıyor, süre dolunca aynı hata tekrar geliyor. Kullanıcı Secure Boot açık bir bilgisayarda Pardus 25.2 kurucusunu başlatamıyor. Ekran görüntüleri: `docs/kanit/sb_on_iso_security_violation.png`, `docs/kanit/sb_on_iso_mok_management.png`. | VM'de ölçüldü (`sb_on`) |
+| 13 | Kurulu sistemde Secure Boot açılırsa ne olur? | **Sistem açılmıyor.** Firmware `\EFI\pardus\grubx64.efi`'yi "Access Denied" ile reddediyor, başka önyükleme girdisi olmadığı için "No bootable option or device was found." diyor. shim zincirde olmadığı için MOK'a özet kaydetme yolu da yok. Secure Boot kapatılınca sistem yeniden açılıyor. Ekran görüntüsü: `docs/kanit/sb_on_installed_access_denied.png`. | VM'de ölçüldü |
+| 14 | Kurulu GRUB'da `.sbat` bölümü var mı? | **Yok** (`pe.sbat: null`). `grub-install`'ın kurulumda ürettiği görüntüye SBAT eklenmiyor; ISO'daki hazır GRUB'da var (`grub,5`). Kurulu sistemde `grub_sbat_revoked` kuralı değerlendirilemez. | VM'de ölçüldü |
+| 15 | Önyükleme girdisi silinirse sistem açılır mı? | **Hayır.** `EFI/BOOT/BOOTX64.EFI` (yedek önyükleyici) olmadığı için firmware'in önyükleme girdileri silindiğinde (ör. CMOS sıfırlama, bazı firmware güncellemeleri) kurulu sistem açılmıyor; VM'de değişken deposu sıfırlanınca firmware kendi menüsüne düştü. | VM'de ölçüldü |
+| 16 | Canlı USB'de modül neyi görüyor? | `collect.py` canlı oturumu ve `/run/live/medium/live/vmlinuz`'u (imzalı) doğru buluyor. Yardımcı araç `esp_not_mounted` bildiriyor; oysa açılışta kullanılan dosyalar `/run/live/medium/EFI/boot/` altında ve ISO'dakilerle aynı. Canlı oturumda modül önyükleme zincirini hiç göremiyor. | VM'de ölçüldü |
 
 ### Açık kalanlar
 
-Kurulu bir Pardus 25.2 EFI sisteminde yapılması gerekenler:
-
-- `findmnt -o OPTIONS /boot/efi` ve `ls -l /boot/efi/EFI/pardus` (bulgu 7).
-- `ls /boot/efi/EFI/pardus/` içinde shim var mı; `sbverify --list` ile
-  GRUB imzası (bulgu 4 ve 5).
-- `dpkg -l | grep -E 'shim|signed'` (bulgu 1 ve 5).
-- Secure Boot açıkken `mokutil --sb-state`, `--list-enrolled`,
-  `--list-sbat-revocations` ile `efivars.py` karşılaştırması
-  (`python3 tests/compare_tools.py efivars`).
-- Hangi kurucunun (canlı `pardus-installer` mı, Debian kurucusu mu)
-  varsayılan olduğu ve iki yolun sonucunun farkı.
+- **Debian kurucusu yolu.** ISO'daki "Graphical Installer" `umask=0077`
+  yazar ve `shim-signed` kurar; ama imzalı GRUB olmadığı için
+  `grub-install` shim'i yine kopyalamaz (bulgu 4). VM'de
+  denenmedi; hangi kurucunun varsayılan olduğu (masaüstündeki "Install
+  Pardus" kısayolu `pardus-installer`'ı açıyor) raporda belirtilmeli.
+- **shim'in zincirde olduğu, Secure Boot açık kurulu sistem.** Pardus'un
+  iki kurucusu da bu durumu üretmiyor; `sb_on_*` bulguları ancak elle
+  shim kurulmuş sistemlerde ortaya çıkar. Elle kurulum yapılıp
+  denenebilir.
+- **Gerçek donanım.** OVMF dışındaki firmware'lerde (ör. Lenovo, HP)
+  Secure Boot ve Setup Mode davranışı.
+- **`pkexec` 126** (pencere kapatıldı) masaüstü oturumunda.
 
 ## Karşılaştırma matrisi (#14)
 
@@ -109,28 +119,39 @@ uzun bölüm adları ve SBAT bölümleri gerçek shim ve GRUB dosyalarında
 doğru okunuyor (mimari.md'deki "gerçek dosyalarla sınanmadı" notu
 bununla kapanabilir).
 
-### EFI değişkenleri: `efivars.py` ve `mokutil`
+### EFI değişkenleri: modül ve `mokutil`
 
-Laboratuvar makinesinde (gerçek UEFI, Secure Boot kapalı, shim ile
-açılmış), `python3 tests/compare_tools.py efivars`:
+`python3 tests/compare_tools.py efivars`, modülün vardığı sonucu
+(`collect.py`) `mokutil` ile karşılaştırır. "değişken yok": değişken
+mevcut değil (shim sistemi açmadı); modül "bilinmiyor" (`null`),
+`mokutil` boş liste der. "mokutil bildirmiyor": `mokutil` Secure Boot
+desteği olmayan firmware'de anahtar listelemeyi reddediyor.
 
-| Değer | efivars.py | mokutil | Uyumlu |
-|---|---|---|---|
-| SecureBoot | `False` | `False` | evet |
-| MokSBStateRT (doğrulama kapalı) | `False` | `False` | evet |
-| MokListRT X.509 sayısı | `1` | `1` | evet |
-| SbatLevelRT bileşenleri | `{}` | `{}` | evet |
+| Ortam | Secure Boot | Setup Mode | doğrulama kapalı | MokListRT X.509 | SbatLevelRT | Sonuç |
+|---|---|---|---|---|---|---|
+| Laboratuvar makinesi (gerçek UEFI, Debian 13, shim ile) | kapalı | hayır | hayır | 1 | `{}` | 5/5 uyumlu |
+| VM, canlı ISO, Secure Boot kapalı (anahtarlar kayıtlı) | kapalı | hayır | hayır | 1 | `{}` | 5/5 uyumlu |
+| VM, canlı ISO, Setup Mode | kapalı | **evet** | hayır | 1 | `{}` | 5/5 uyumlu |
+| VM, canlı ISO, Secure Boot desteği olmayan firmware | kapalı | hayır | hayır | 1 | `{}` | 3/3 uyumlu, 2 "mokutil bildirmiyor" |
+| VM, canlı ISO, Legacy BIOS | – (`uefi: false`) | – | – | – | – | 3/3 uyumlu, 2 "değişken yok" |
+| VM, kurulu Pardus 25.2, Secure Boot kapalı | kapalı | hayır | hayır | – | – | 3/3 uyumlu, 2 "değişken yok" |
+| VM, Secure Boot açık | – | – | – | – | – | ISO ve kurulu sistem açılmıyor (bulgu 12, 13); ölçüm yapılamaz |
+
+Kurulu sistemde modül normal kullanıcıyla ve root ile çalıştırıldı;
+`collect.py` ve yardımcı aracın çıktısı ikisinde de aynı.
 
 ### Ortamlara göre kapsam
 
 | Ortam | Dosyalar | Değişkenler | Durum |
 |---|---|---|---|
-| UEFI (gerçek donanım, Debian 13) | çekirdek | dört değer de uyumlu | yapıldı |
+| UEFI (gerçek donanım, Debian 13) | çekirdek | uyumlu | yapıldı |
 | Pardus 25.2 paketleri ve ISO'su | 11 dosya uyumlu | – | yapıldı |
-| Test verisi (`tests/fixtures/roots/`, #8) | sahte dosyalar | sahte değişkenler | #8 ile birlikte birim testinde |
-| Legacy (BIOS) | – | – | **açık**: sanal makine gerekiyor |
-| Secure Boot açık sanal makine | – | – | **açık**: sanal makine gerekiyor (OVMF + Microsoft anahtarları) |
-| `fwupdmgr security` | – | – | **açık**: çalışan `fwupd` hizmeti ve gerçek donanım gerekiyor; kapsayıcıda olmuyor |
+| UEFI VM: Secure Boot kapalı, Setup Mode, desteksiz firmware (canlı) | ISO'daki dosyaların özetleri aynı | uyumlu | yapıldı |
+| UEFI VM: kurulu Pardus 25.2 | kurulu GRUB `sbverify` ile aynı sonuç (imzasız) | uyumlu | yapıldı |
+| Legacy (BIOS) VM | – | `uefi: false` → `legacy_boot` | yapıldı |
+| Secure Boot açık VM | – | – | açılış reddediliyor (bulgu 12, 13) |
+| Test verisi (`tests/fixtures/roots/`, #8) | sahte dosyalar | sahte değişkenler | birim testinde |
+| `fwupdmgr security` | – | – | **açık**: çalışan `fwupd` hizmeti gerekiyor; VM'deki OVMF için anlamlı sonuç vermez |
 
 ## Başarısızlık senaryoları (#14)
 
@@ -158,9 +179,9 @@ denenmeli. Her biri için ayrı issue açılması önerilir.
 1. **`packages.grub-efi-amd64-signed` yanıltıcı.** Pardus'ta paket kurulu
    olsa bile imzalı GRUB anlamına gelmiyor (bulgu 1). Bu alan bir kural
    ya da mesajda "imzalı GRUB paketi kurulu" diye kullanılmamalı.
-2. **Kurulu Pardus'ta shim yok, bu "kontrol yapılamadı" değil.** Bulgu 5
-   doğruysa yardımcı araç her standart kurulumda `shim` için `missing`
-   döner ve birleştirme kuralı 2 gereği her seferinde
+2. **Kurulu Pardus'ta shim yok, bu "kontrol yapılamadı" değil.** Kurulu
+   VM'de ölçüldü (bulgu 5): yardımcı araç her standart kurulumda `shim`
+   ve `fallback` için `missing` döner ve birleştirme kuralı 2 gereği her seferinde
    `check_unavailable` (shim) çıkar. Bu, her kullanıcıda görülen
    gereksiz bir bilgi satırı olur. Öneri: ESP'de shim'in olmaması bilinen
    bir durum olarak ele alınsın (zincirde shim yok), `check_unavailable`
@@ -173,11 +194,11 @@ denenmeli. Her biri için ayrı issue açılması önerilir.
    `sb_off_chain_signed` ("Secure Boot'u açabilirsiniz") çıkabilir. Geri
    alma adımı ("Açılmazsa BIOS'tan kapatın") bunu karşılıyor; mesajın
    "imzalı" demesi, "geçerli imzalı" dememesi (karar 2) burada önemli.
-5. **ESP normal kullanıcıya açık olabilir.** Bulgu 7 kurulu sistemde
-   doğrulanırsa `pardus-installer` ile kurulmuş sistemlerde EFI bölümü
-   root olmadan da okunabiliyor. Bu bir yanlış alarm değil, ama raporda
-   yardımcı aracın gerekçesi yazılırken iki kurucu ayrımı belirtilmeli.
-
+5. **ESP normal kullanıcıya açık.** Kurulu VM'de ölçüldü (bulgu 7):
+   `pardus-installer` ile kurulmuş sistemde EFI bölümü root olmadan
+   okunabiliyor ve yardımcı araç normal kullanıcıyla aynı sonucu
+   veriyor. Bu bir yanlış alarm değil, ama raporda yardımcı aracın
+   gerekçesi yazılırken iki kurucu ayrımı belirtilmeli.
 6. **Doğrulama kapalıyken `sb_on_grub_changed` yanlış alarm verir.**
    `MokSBStateRT` = 1 iken shim GRUB'u denetlemez; imzasız Pardus
    GRUB'u bu yüzden açılır ve özetinin `MokListRT`'de olmaması
@@ -187,6 +208,19 @@ denenmeli. Her biri için ayrı issue açılması önerilir.
    Öneri: `shim_validation_disabled` varken `sb_on_*` bulguları
    üretilmesin. Bu durum #8'deki `shim_validation_disabled` kök
    dizinine not edildi.
+7. **Canlı USB'de EFI incelemesi anlamsız.** Canlı oturumda `/boot/efi`
+   yok; yardımcı araç her zaman `esp_not_mounted` döner (bulgu 16).
+   Kullanıcıdan parola istemek bir şey kazandırmıyor. Öneri: canlı
+   oturumda "EFI bölümünü de incele" düğmesi gösterilmesin ya da
+   `/run/live/medium/EFI/boot/` okunsun.
+8. **Kurulu GRUB'da SBAT yok.** Bulgu 14: `grub_sbat_revoked` kurulu
+   sistemde hiçbir zaman değerlendirilemez. Bu her seferinde
+   `check_unavailable` (GRUB SBAT) üretirse gereksiz bir satır olur;
+   Secure Boot kapalıyken bu kontrol atlanabilir.
+9. **Yedek önyükleyicinin olmaması bir durum, hata değil.** Bulgu 15:
+   `fallback` için `missing`, kurulu Pardus'ta beklenen durumdur; bir
+   uyarı ya da `check_unavailable` üretmemeli. İstenirse "önyükleme
+   girdisi silinirse sistem açılmaz" bilgisi ayrı bir bilgi notu olabilir.
 
-Bulunan durumlardan 1, 2 ve 11 Pardus'a yapılacak durum bildiriminde
-(#19) kanıt olarak kullanılabilir.
+Bulunan durumlardan 1, 2, 4, 5, 11, 12, 13 ve 15 Pardus'a yapılacak
+durum bildiriminde (#19) kanıt olarak kullanılabilir.
