@@ -48,6 +48,7 @@ yazılır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 |---|---|
 | [BIL461_Proje_Onerisi.pdf](BIL461_Proje_Onerisi.pdf) | Onaylanan proje önerisi: problem, mevcut araçlar, çözüm yaklaşımı, başarı ölçütleri, riskler, görev dağılımı |
 | [mimari.md](mimari.md) | Dosya yapısı, bileşenler arası JSON şeması, mimari kararlar ve gerekçeleri |
+| [ucuncu_taraf.md](ucuncu_taraf.md) | Kullanılan üçüncü taraf bileşenler ve lisansları |
 
 ## Dallar
 
@@ -82,3 +83,14 @@ Pardus'un kodlama kurallarına uyulur (kök `README.md` sonundaki bölüm):
 ## Lisans
 
 Özgün proje gibi GPL-3.0 (kök dizindeki `LICENSE`).
+
+## Teslim paketi
+
+```bash
+python3 scripts/teslim.py            # dist/OnyuklemeSagligi.zip
+python3 scripts/teslim.py --draft    # rapor ya da video bağlantısı henüz yoksa
+```
+
+Paket `HEAD`'deki commit'lenmiş dosyalardan üretilir (`source_code/`);
+`README.md`, `technical_report.pdf` ve `VIDEO_LINK.txt` yanına eklenir.
+Ayrıntılar: `python3 scripts/teslim.py --help`.
