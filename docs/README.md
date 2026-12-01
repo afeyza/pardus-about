@@ -264,6 +264,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi taslağı (#19), gönderilmedi |
+| [ucuncu_taraf.md](ucuncu_taraf.md) | Kullanılan üçüncü taraf bileşenler ve lisansları |
 | `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
 
 ## Dallar
@@ -287,3 +288,14 @@ Pardus'un kodlama kurallarına uyulur (kök `README.md` sonundaki bölüm):
 ## Lisans
 
 Özgün proje gibi GPL-3.0 (kök dizindeki `LICENSE`).
+
+## Teslim paketi
+
+```bash
+python3 scripts/teslim.py            # dist/OnyuklemeSagligi.zip
+python3 scripts/teslim.py --draft    # rapor ya da video bağlantısı henüz yoksa
+```
+
+Paket `HEAD`'deki commit'lenmiş dosyalardan üretilir (`source_code/`);
+`README.md`, `technical_report.pdf` ve `VIDEO_LINK.txt` yanına eklenir.
+Ayrıntılar: `python3 scripts/teslim.py --help`.
