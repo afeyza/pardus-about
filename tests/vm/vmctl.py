@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive the test VM started by run_vm.sh through QMP and its serial port.
 
-    vmctl.py shot NAME           screenshot -> ~/work/vm/shots/NAME.png
+    vmctl.py shot NAME           screenshot -> $PARDUS_VM_DIR/shots/NAME.png
     vmctl.py keys TEXT...        type text (\\n = Enter)
     vmctl.py key QCODE...        press keys, e.g. key ctrl-x esc down ret
     vmctl.py run 'CMD' [SECS]    run a shell command on the serial console
@@ -19,6 +19,8 @@ VM = os.path.expanduser(
     os.environ.get("PARDUS_VM_DIR", "~/pardus-vm"))
 QMP = os.path.join(VM, "qmp.sock")
 SERIAL = os.path.join(VM, "serial.sock")
+# The VM directory as QEMU sees it (inside the container it is /vm).
+QEMU_VM = VM if os.environ.get("PARDUS_VM_NATIVE") == "1" else "/vm"
 
 KEYMAP = {
     " ": "spc", "\n": "ret", "\t": "tab", "-": "minus", "=": "equal",
@@ -86,10 +88,26 @@ def type_text(text, layout="us"):
         time.sleep(0.03)
 
 
-def shot(name):
+def screendump(name):
+    """Save the screen as $PARDUS_VM_DIR/shots/NAME.png; QMP reply."""
     os.makedirs(os.path.join(VM, "shots"), exist_ok=True)
-    print(qmp({"execute": "screendump", "arguments": {
-        "filename": "/vm/shots/%s.png" % name, "format": "png"}}))
+    reply = qmp({"execute": "screendump", "arguments": {
+        "filename": "%s/shots/%s.png" % (QEMU_VM, name), "format": "png"}})
+    if "error" in reply[0]:
+        # QEMU < 7.1 has no "format" and writes PPM only.
+        reply = qmp({"execute": "screendump", "arguments": {
+            "filename": "%s/shots/%s.ppm" % (QEMU_VM, name)}})
+        if "error" not in reply[0]:
+            from PIL import Image
+            ppm = os.path.join(VM, "shots", name + ".ppm")
+            with Image.open(ppm) as im:
+                im.save(os.path.join(VM, "shots", name + ".png"))
+            os.remove(ppm)
+    return reply
+
+
+def shot(name):
+    print(screendump(name))
     print(os.path.join(VM, "shots", name + ".png"))
 
 

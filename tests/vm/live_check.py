@@ -94,8 +94,7 @@ def screen_pixel(xy):
     """(size, RGB at xy) of the current screen."""
     from PIL import Image
     path = os.path.join(VM, "shots", "_poll.png")
-    vmctl.qmp({"execute": "screendump", "arguments": {
-        "filename": "/vm/shots/_poll.png", "format": "png"}})
+    vmctl.screendump("_poll")
     with Image.open(path) as im:
         im = im.convert("RGB")
         return im.size, im.getpixel(xy)

@@ -22,6 +22,24 @@ tests/vm/prepare_share.sh                 # modülü ve araçları paylaşıma k
 #      (MD5 95c9f25548c4c8ecc4d4febca5decb97) -> $PARDUS_VM_DIR/
 ```
 
+### Kapsayıcısız (yerel QEMU)
+
+Ana makinede `qemu-system-x86`, `qemu-utils` ve `ovmf` kuruluysa
+kapsayıcı gerekmez; `PARDUS_VM_NATIVE=1` ile tüm betikler ana makinedeki
+QEMU'yu doğrudan çalıştırır (Ubuntu 22.04, QEMU 6.2 ile denendi):
+
+```bash
+export PARDUS_VM_NATIVE=1 PARDUS_VM_DIR=~/pardus-vm
+tests/vm/prepare_share.sh                 # mokutil/sbverify ana makinede varsa kopyalanır
+qemu-img create -f qcow2 $PARDUS_VM_DIR/pardus_17g.qcow2 32G
+tests/vm/install_17g_run.py sb_off_keys   # kurulum
+tests/vm/installed_check.py sb_off_keys pardus_17g.qcow2 17g
+```
+
+QEMU 7.1'den eski sürümlerde ekran görüntüsü PPM olarak alınıp PNG'ye
+çevrilir (`pillow` gerekir). Sanal makineyi görmek için
+`VM_DISPLAY=vnc=127.0.0.1:1` (VNC, 5901 portu) ya da `VM_DISPLAY=gtk`.
+
 ## Firmware kipleri (`run_vm.sh MODE`)
 
 | Kip | Firmware | Değişken deposu |
