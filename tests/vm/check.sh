@@ -2,8 +2,9 @@
 # Run inside the test VM as root: sh /mnt/share/check.sh
 # Prints everything #7 and #14 need; writes nothing outside /tmp.
 S=$(dirname "$0")
-export LD_LIBRARY_PATH=$S/lib
-MOKUTIL=$S/bin/mokutil
+# The share's libraries are only for the share's own tools; the guest's
+# programs (efibootmgr) must keep using the guest's libraries.
+MOKUTIL="env LD_LIBRARY_PATH=$S/lib $S/bin/mokutil"
 section() { echo; echo "===== $1"; }
 section "os-release";   grep -E "^(PRETTY_NAME|VERSION_ID)" /etc/os-release
 section "cmdline";      cat /proc/cmdline
@@ -23,7 +24,7 @@ import json, sys; sys.path.insert(0, 'src')
 from util.boothealth import collect
 print(json.dumps(collect.collect('/'), indent=1))"
 section "helper (as $(id -un))"; python3 -B src/BootHealthHelper.py
-section "compare_tools efivars"; PATH=$S/bin:$PATH python3 -B tests/compare_tools.py efivars 2>&1
+section "compare_tools efivars"; PATH=$S/bin:$PATH LD_LIBRARY_PATH=$S/lib python3 -B tests/compare_tools.py efivars 2>&1
 for f in /boot/efi/EFI/pardus/*.efi /boot/efi/EFI/BOOT/*.EFI /run/live/medium/EFI/boot/*.efi; do
   [ -f "$f" ] && { section "sha256 $f"; sha256sum "$f"; }
 done

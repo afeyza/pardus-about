@@ -1,0 +1,109 @@
+===== os-release
+PRETTY_NAME="Pardus GNU/Linux 25 (yirmibes)"
+VERSION_ID="25.2"
+
+===== cmdline
+BOOT_IMAGE=/boot/vmlinuz-6.12.95+deb13-amd64 root=UUID=750c8c8b-81d3-44d0-8a6d-fae333cdd373 ro quiet splash
+
+===== uname
+6.12.95+deb13-amd64
+
+===== efi
+/sys/firmware/efi
+SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c
+
+===== mokutil --sb-state
+SecureBoot disabled
+
+===== mokutil --list-enrolled (subjects)
+
+===== mokutil --list-sbat-revocations
+SbatLevelRT is empty
+
+===== /boot/efi mount
+/dev/vda1 vfat rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+UUID=1817-362B /boot/efi  vfat,rw defaults 0 1
+
+===== /boot/efi tree
+drwxr-xr-x 3 root root 4096 Oca  1  1970 /boot/efi
+drwxr-xr-x 3 root root 4096 Ara  3 17:08 /boot/efi/EFI
+drwxr-xr-x 2 root root 4096 Ara  3 17:08 /boot/efi/EFI/pardus
+-rwxr-xr-x 1 root root 147456 Ara  3 17:08 /boot/efi/EFI/pardus/grubx64.efi
+
+===== kernel files
+ls: '/run/live/medium/live/vmlinuz*' ögesine erişilemedi: Böyle bir dosya ya da dizin yok
+-rw-r--r-- 1 root root 12122048 Tem  4 21:24 /boot/vmlinuz-6.12.95+deb13-amd64
+
+===== dpkg signed
+ii firmware-sof-signed 2025.01-1
+ii fonts-cantarell 0.303.1-4
+ii grub-efi-amd64 2.12-9+deb13u2pardus1
+ii grub-efi-amd64-bin 2.12-9+deb13u2pardus1
+ii grub-efi-amd64-unsigned 2.12-9+deb13u2pardus1
+ii linux-image-6.12.95+deb13-amd64 6.12.95-1
+
+===== efibootmgr
+BootCurrent: 0004
+Timeout: 0 seconds
+BootOrder: 0004,0003,0000,0002
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+      dp: 04 07 14 00 c9 bd b8 7c eb f8 34 4f aa ea 3e e4 af 65 16 a1 / 04 06 14 00 21 aa 2c 46 14 76 03 45 83 6e 8a b6 f4 66 23 31 / 7f ff 04 00
+Boot0002* EFI Internal Shell	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(7c04a583-9e3e-4f1c-ad65-e05268d0b4d1)
+      dp: 04 07 14 00 c9 bd b8 7c eb f8 34 4f aa ea 3e e4 af 65 16 a1 / 04 06 14 00 83 a5 04 7c 3e 9e 1c 4f ad 65 e0 52 68 d0 b4 d1 / 7f ff 04 00
+Boot0003* UEFI Misc Device	PciRoot(0x0)/Pci(0x3,0x0){auto_created_boot_option}
+      dp: 02 01 0c 00 d0 41 03 0a 00 00 00 00 / 01 01 06 00 00 03 / 7f ff 04 00
+    data: 4e ac 08 81 11 9f 59 4d 85 0e e2 1a 52 2c 59 b2
+Boot0004* pardus	HD(1,GPT,c7073303-9a5b-4d5f-9268-c33510fb6bbd,0x1000,0x8f000)/File(\EFI\pardus\grubx64.efi)
+      dp: 04 01 2a 00 01 00 00 00 00 10 00 00 00 00 00 00 00 f0 08 00 00 00 00 00 03 33 07 c7 5b 9a 5f 4d 92 68 c3 35 10 fb 6b bd 02 02 / 04 04 34 00 5c 00 45 00 46 00 49 00 5c 00 70 00 61 00 72 00 64 00 75 00 73 00 5c 00 67 00 72 00 75 00 62 00 78 00 36 00 34 00 2e 00 65 00 66 00 69 00 00 00 / 7f ff 04 00
+
+===== collect.py (as root)
+{
+ "schema": 1,
+ "live_session": false,
+ "firmware": {
+  "uefi": true,
+  "secure_boot": false,
+  "setup_mode": false
+ },
+ "shim": {
+  "validation_disabled": null,
+  "mok_hashes": null,
+  "sbat_level": null
+ },
+ "kernel": {
+  "path": "/boot/vmlinuz-6.12.95+deb13-amd64",
+  "status": "ok",
+  "pe": {
+   "signed": true,
+   "signature_count": 1,
+   "authenticode_sha256": "b2557b04fba1468dc80210639c0b48e28ab433da2eedaa820dec7b8da29559a1",
+   "sbat": null,
+   "vendor_cert_present": null
+  }
+ },
+ "packages": {
+  "shim-signed": false,
+  "grub-efi-amd64-signed": false
+ },
+ "esp": null
+}
+
+===== helper (as root)
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}
+
+===== compare_tools efivars
+| Değer | modül | mokutil | Uyumlu |
+|---|---|---|---|
+| Secure Boot açık | `False` | `False` | evet |
+| Setup Mode | `False` | `False` | evet |
+| shim doğrulaması kapalı | `False` | `False` | evet |
+| MokListRT X.509 sayısı | `None` | `0` | değişken yok |
+| SbatLevelRT bileşenleri | `None` | `{}` | değişken yok |
+
+mismatches: 0
+
+===== sha256 /boot/efi/EFI/pardus/grubx64.efi
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/efi/EFI/pardus/grubx64.efi
+
+===== done

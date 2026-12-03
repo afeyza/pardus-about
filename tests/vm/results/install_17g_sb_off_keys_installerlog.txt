@@ -1,0 +1,150 @@
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+WARNING: Unknown X keysym "none"
+{'name': 'initramfs_tools', 'check_this_dir': '/etc/initramfs-tools', 'enable_lvm': ['echo "This operations not required."'], 'enable_luks': ['sed -i "s/^GRUB_THEME=.*/GRUB_THEME=\\"\\"/g" /target/etc/default/grub'], 'commands': ['if [[ -f /usr/sbin/update-initramfs.orig.initramfs-tools ]] ; then update-initramfs.orig.initramfs-tools -c -t -k all ; else update-initramfs -u -t -k all; fi']}
+Running: chroot||if [[ -f /usr/sbin/update-initramfs.orig.initramfs-tools ]] ; then update-initramfs.orig.initramfs-tools -c -t -k all ; else update-initramfs -u -t -k all; fi
+[progress] Preparing bootloader installation
+cp: cannot stat '/run/live/medium/pool/contrib/i/iucode-tool/*': No such file or directory
+cp: cannot stat '/run/live/medium/pool/non-free/i/intel-microcode/*': No such file or directory
+cp: cannot stat '/run/live/medium/pool/non-free/a/amd64-microcode/*': No such file or directory
+dpkg: error: cannot access archive '/debs/*': No such file or directory
+'/run/live/medium/pool/main/g/grub2/grub-common_2.12-9+deb13u2pardus1_amd64.deb' -> '/target/debs/grub-common_2.12-9+deb13u2pardus1_amd64.deb'
+'/run/live/medium/pool/main/g/grub2/grub2-common_2.12-9+deb13u2pardus1_amd64.deb' -> '/target/debs/grub2-common_2.12-9+deb13u2pardus1_amd64.deb'
+'/run/live/medium/pool/main/o/os-prober/os-prober_1.83_amd64.deb' -> '/target/debs/os-prober_1.83_amd64.deb'
+'/run/live/medium/pool/main/g/gettext/gettext-base_0.23.1-2_amd64.deb' -> '/target/debs/gettext-base_0.23.1-2_amd64.deb'
+'/run/live/medium/pool/main/e/efivar/libefiboot1t64_38-3.1+b1_amd64.deb' -> '/target/debs/libefiboot1t64_38-3.1+b1_amd64.deb'
+'/run/live/medium/pool/main/e/efivar/libefivar1t64_38-3.1+b1_amd64.deb' -> '/target/debs/libefivar1t64_38-3.1+b1_amd64.deb'
+'/run/live/medium/pool/main/f/fuse/libfuse2t64_2.9.9-9_amd64.deb' -> '/target/debs/libfuse2t64_2.9.9-9_amd64.deb'
+'/run/live/medium/pool/main/e/efibootmgr/efibootmgr_18-2_amd64.deb' -> '/target/debs/efibootmgr_18-2_amd64.deb'
+'/run/live/medium/pool/main/g/grub2/grub-efi-amd64_2.12-9+deb13u2pardus1_amd64.deb' -> '/target/debs/grub-efi-amd64_2.12-9+deb13u2pardus1_amd64.deb'
+'/run/live/medium/pool/main/g/grub2/grub-efi-amd64-bin_2.12-9+deb13u2pardus1_amd64.deb' -> '/target/debs/grub-efi-amd64-bin_2.12-9+deb13u2pardus1_amd64.deb'
+'/run/live/medium/pool/main/g/grub2/grub-efi-amd64-unsigned_2.12-9+deb13u2pardus1_amd64.deb' -> '/target/debs/grub-efi-amd64-unsigned_2.12-9+deb13u2pardus1_amd64.deb'
+Selecting previously unselected package efibootmgr.
+(Reading database ... 119510 files and directories currently installed.)
+Preparing to unpack .../debs/efibootmgr_18-2_amd64.deb ...
+Unpacking efibootmgr (18-2) ...
+Preparing to unpack .../gettext-base_0.23.1-2_amd64.deb ...
+Unpacking gettext-base (0.23.1-2) over (0.23.1-2) ...
+Selecting previously unselected package grub-common.
+Preparing to unpack .../grub-common_2.12-9+deb13u2pardus1_amd64.deb ...
+Unpacking grub-common (2.12-9+deb13u2pardus1) ...
+Selecting previously unselected package grub-efi-amd64-bin.
+Preparing to unpack .../grub-efi-amd64-bin_2.12-9+deb13u2pardus1_amd64.deb ...
+Unpacking grub-efi-amd64-bin (2.12-9+deb13u2pardus1) ...
+Selecting previously unselected package grub-efi-amd64-unsigned.
+Preparing to unpack .../grub-efi-amd64-unsigned_2.12-9+deb13u2pardus1_amd64.deb ...
+Unpacking grub-efi-amd64-unsigned (2.12-9+deb13u2pardus1) ...
+Selecting previously unselected package grub-efi-amd64.
+Preparing to unpack .../grub-efi-amd64_2.12-9+deb13u2pardus1_amd64.deb ...
+Unpacking grub-efi-amd64 (2.12-9+deb13u2pardus1) ...
+Selecting previously unselected package grub2-common.
+Preparing to unpack .../grub2-common_2.12-9+deb13u2pardus1_amd64.deb ...
+Unpacking grub2-common (2.12-9+deb13u2pardus1) ...
+Selecting previously unselected package libefiboot1t64:amd64.
+Preparing to unpack .../libefiboot1t64_38-3.1+b1_amd64.deb ...
+Unpacking libefiboot1t64:amd64 (38-3.1+b1) ...
+Selecting previously unselected package libefivar1t64:amd64.
+Preparing to unpack .../libefivar1t64_38-3.1+b1_amd64.deb ...
+Unpacking libefivar1t64:amd64 (38-3.1+b1) ...
+Selecting previously unselected package libfuse2t64:amd64.
+Preparing to unpack .../libfuse2t64_2.9.9-9_amd64.deb ...
+Adding 'diversion of /lib/x86_64-linux-gnu/libfuse.so.2 to /lib/x86_64-linux-gnu/libfuse.so.2.usr-is-merged by libfuse2t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libfuse.so.2.9.9 to /lib/x86_64-linux-gnu/libfuse.so.2.9.9.usr-is-merged by libfuse2t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.usr-is-merged by libfuse2t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1.usr-is-merged by libfuse2t64'
+Unpacking libfuse2t64:amd64 (2.9.9-9) ...
+Selecting previously unselected package os-prober.
+Preparing to unpack /debs/os-prober_1.83_amd64.deb ...
+Unpacking os-prober (1.83) ...
+Setting up gettext-base (0.23.1-2) ...
+Setting up libefivar1t64:amd64 (38-3.1+b1) ...
+Setting up libfuse2t64:amd64 (2.9.9-9) ...
+Removing 'diversion of /lib/x86_64-linux-gnu/libfuse.so.2 to /lib/x86_64-linux-gnu/libfuse.so.2.usr-is-merged by libfuse2t64'
+Removing 'diversion of /lib/x86_64-linux-gnu/libfuse.so.2.9.9 to /lib/x86_64-linux-gnu/libfuse.so.2.9.9.usr-is-merged by libfuse2t64'
+Removing 'diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.usr-is-merged by libfuse2t64'
+Removing 'diversion of /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1 to /lib/x86_64-linux-gnu/libulockmgr.so.1.0.1.usr-is-merged by libfuse2t64'
+Setting up libefiboot1t64:amd64 (38-3.1+b1) ...
+Setting up efibootmgr (18-2) ...
+Setting up grub-common (2.12-9+deb13u2pardus1) ...
+Created symlink '/etc/systemd/system/multi-user.target.wants/grub-common.service' → '/usr/lib/systemd/system/grub-common.service'.
+Created symlink '/etc/systemd/system/suspend.target.wants/grub-common.service' → '/usr/lib/systemd/system/grub-common.service'.
+Created symlink '/etc/systemd/system/hibernate.target.wants/grub-common.service' → '/usr/lib/systemd/system/grub-common.service'.
+Created symlink '/etc/systemd/system/hybrid-sleep.target.wants/grub-common.service' → '/usr/lib/systemd/system/grub-common.service'.
+Created symlink '/etc/systemd/system/suspend-then-hibernate.target.wants/grub-common.service' → '/usr/lib/systemd/system/grub-common.service'.
+Running in chroot, ignoring command 'daemon-reload'
+Running in chroot, ignoring command 'is-active'
+Running in chroot, ignoring command 'start'
+Setting up grub-efi-amd64-unsigned (2.12-9+deb13u2pardus1) ...
+Setting up grub2-common (2.12-9+deb13u2pardus1) ...
+Setting up os-prober (1.83) ...
+Setting up grub-efi-amd64-bin (2.12-9+deb13u2pardus1) ...
+Setting up grub-efi-amd64 (2.12-9+deb13u2pardus1) ...
+Creating config file /etc/default/grub with new version
+Processing triggers for man-db (2.13.1-1) ...
+Processing triggers for libc-bin (2.41-12+deb13u3) ...
+Running: bash scripts/fetch-pkg-debian.sh
+ --> Configuring Grub
+[progress] Installing bootloader
+Installing for x86_64-efi platform.
+Installation finished. No error reported.
+Generating grub configuration file ...
+Found theme: /boot/grub/themes/bilge/theme.txt
+Found background image: /usr/share/images/desktop-base/desktop-grub.png
+Found linux image: /boot/vmlinuz-6.12.95+deb13-amd64
+Found initrd image: /boot/initrd.img-6.12.95+deb13-amd64
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+ --> running grub-install
+Running: chroot||grub-install --bootloader-id=pardus --force /dev/vda || grub-install --removable --force /dev/vda
+Running: chroot||grub-mkconfig -o /boot/grub/grub.cfg
+[progress] Configuring bootloader
+ --> running grub-mkconfig
+Generating grub configuration file ...
+Found theme: /boot/grub/themes/bilge/theme.txt
+Found background image: /usr/share/images/desktop-base/desktop-grub.png
+Found linux image: /boot/vmlinuz-6.12.95+deb13-amd64
+Found initrd image: /boot/initrd.img-6.12.95+deb13-amd64
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+[progress] Checking bootloader
+ --> Checking Grub configuration
+ --> post_install_hook running
+[progress] PARDUS LIVE INSTALLER SOURCES LIST HOOK
+umount: /target/sys/firmware/efi/: not mounted.
+umount: /target/media/cdrom: no mount point specified.
+umount: /target/boot: not mounted.
+ --> Unmounting partitions
+Running: cat '/var/log/pardus-installer.log'> /target/'/var/log/pardus-installer.log'
+[progress] Installation finished
+ --> All done
+INSTALL_DONE
