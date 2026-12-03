@@ -13,11 +13,22 @@ mkdir -p "$VM/share/bin" "$VM/share/lib" "$VM/share/repo/tests" "$VM/shots"
 cp -r "$REPO/src" "$VM/share/repo/"
 cp "$REPO/tests/compare_tools.py" "$VM/share/repo/tests/"
 cp "$HERE/check.sh" "$HERE/install_17g.py" "$VM/share/"
+if [ "${PARDUS_VM_NATIVE:-0}" = 1 ]; then
+  # Host tools; mokutil/sbverify only if the host has them.
+  for t in mokutil sbverify; do
+    command -v $t >/dev/null && cp "$(command -v $t)" "$VM/share/bin/"
+  done
+  for l in libefivar.so.1 libkeyutils.so.1; do
+    [ -e /lib/x86_64-linux-gnu/$l ] && cp -L /lib/x86_64-linux-gnu/$l "$VM/share/lib/"
+  done
+  cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd "$VM/ms_vars.fd"
+else
 $U /bin/bash -c '
   cp /usr/bin/mokutil /usr/bin/sbverify /vm/share/bin/
   cp -L /lib/x86_64-linux-gnu/libefivar.so.1 \
         /lib/x86_64-linux-gnu/libkeyutils.so.1 /vm/share/lib/
   cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd /vm/ms_vars.fd'
+fi
 virt-fw-vars -i "$VM/ms_vars.fd" --set-false SecureBootEnable \
   -o "$VM/vars_sb_off_keys.fd"
 echo "share ready in $VM/share"
