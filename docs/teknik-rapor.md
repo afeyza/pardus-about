@@ -58,10 +58,63 @@ Sorumlu: herkes kendi bileşenini yazar.
 
 ### 4.1 Teşhis modülü: PE ayrıştırma, EFI değişkenleri, kural motoru (Feyza)
 
-> Yazılacak: imza varlığının PE sertifika tablosundan okunması ve
-> Authenticode özeti; EFI değişkenleri (SecureBoot, MokListRT, SbatLevelRT
-> vb.); "null = bilinmiyor" ilkesi; kural motorunun bulgu üretmesi ve tek,
-> geri alınabilir öneri ilkesi.
+**EFI dosyalarında imza.** UEFI önyükleme dosyaları (shim, GRUB,
+çekirdek) PE/COFF biçimindedir. Secure Boot imzası, Authenticode imzası
+olarak dosyanın sertifika tablosunda durur. Bu tablo PE başlığındaki 4
+numaralı veri dizininde tanımlıdır ve PKCS#7 imzaları `WIN_CERTIFICATE`
+girdileri içinde taşınır. `pe.py` bu yapıyı yalnızca Python'un standart
+kütüphanesiyle (`struct`, `hashlib`) ayrıştırır ve şunları çıkarır:
+
+- imza sayısı;
+- **Authenticode SHA-256 özeti:** sağlama toplamı alanı, sertifika
+  tablosu girdisi ve sertifika tablosunun kendisi hesap dışında tutulur.
+  shim, MOK listesindeki özetleri bu değerle karşılaştırır;
+- `.sbat` bölümü (bileşen adı ve sürüm);
+- `.vendor_cert` bölümünün varlığı.
+
+**EFI değişkenleri.** Secure Boot durumu ve shim'in tuttuğu bilgiler,
+çekirdeğin `/sys/firmware/efi/efivars` altında sunduğu değişkenlerden
+okunur. Bunlar normal kullanıcıya açıktır, root gerekmez:
+
+- `SecureBoot` ve `SetupMode`: firmware'in Secure Boot durumu;
+- `MokListRT`: kullanıcının kayıtlı anahtarları ve özetleri;
+- `MokSBStateRT`: shim'in doğrulamayı kapatıp kapatmadığı;
+- `SbatLevelRT`: iptal edilmiş bileşen sürümleri.
+
+`efivars.py` her değişkenin başındaki 4 baytlık öznitelik alanını atlar
+ve `EFI_SIGNATURE_LIST` yapılarını sıkı sınır denetimiyle ayrıştırır.
+Bozuk veri hata fırlatmaz, `malformed` durumu olarak döner.
+
+**"null = bilinmiyor" ilkesi.** Modülün temel tasarım ilkesi, okunamayan
+bir bilginin hiçbir zaman sorun gibi gösterilmemesidir. Her alan `true`,
+`false` ya da `null` olabilir. Bu ilke ince ayrımlar gerektirdi. Örneğin
+UEFI yoksa Secure Boot kesinlikle kapalıdır (`false`); UEFI var ama EFI
+değişkenleri okunamıyorsa durum bilinmez (`null`). Çekirdek, efivarfs
+bağlı olmadığında da değişken klasörünü boş olarak oluşturur; bu yüzden
+klasörün varlığına değil, içinde değişken olup olmadığına bakılır.
+
+**Kural motoru.** `rules.py` durum nesnesini bulgu listesine çevirir.
+Önce Secure Boot'un açık ya da kapalı olmasına göre ayrı kurallar
+çalışır: kapalıysa zincirin açılmaya hazır olup olmadığı, açıksa
+diskteki dosyaların açılıştan sonra değişip değişmediği değerlendirilir.
+Bunların yanında Setup Mode ve SBAT iptali gibi bağımsız kontroller
+yapılır. Kurallar `docs/mimari.md`'de numaralı olarak tanımlıdır. Her
+bulgu iki ilkeye uyar: kullanıcıya **tek ve geri alınabilir** bir adım
+önerilir, ve bulgunun **kanıt türü** mesajın kurabileceği en güçlü
+iddiayı sınırlar.
+
+**Neden mevcut araçlar kullanılmadı.** `mokutil` ve `sbverify` aynı
+bilgilerin bir kısmını verir. Test edilen Pardus 25.2 kurulumunda
+`mokutil` kurulu geliyor, ama dosyaların imzasını gösteren `sbverify`
+kurulu gelmiyor: `sbsigntool` paketi Pardus deposunda var
+(`0.9.4-3.2+deb13u1`), ama varsayılan kurulumda yok. Modül bu araçları
+çağırmak yerine kendi ayrıştırıcısını kullanır, çünkü:
+
+- ek paket bağımlılığı gerekmez;
+- başka bir programın metin çıktısını ayrıştırmanın kırılganlığından
+  kaçınılır;
+- aynı kod GTK olmadan ve Pardus kurulu olmayan bir makinede birim
+  testleriyle sınanabilir.
 
 ### 4.2 Yetkili yardımcı araç ve polkit (Kıvanç)
 
@@ -95,7 +148,7 @@ polkit eylemi. Ayrıntılı şema ve kararlar `docs/mimari.md`'dedir.
 ### 5.1 Bileşenler ve yetki sınırı
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Normal kullanıcı"]
         EV["efivars.py<br/>EFI değişkenleri"]
         PE1["pe.py<br/>PE ayrıştırıcı"]
