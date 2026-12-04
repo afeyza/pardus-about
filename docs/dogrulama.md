@@ -83,7 +83,8 @@ yazamıyor). Çekirdek dosyası paket açılarak alındı:
   denenebilir.
 - **Gerçek donanım.** OVMF dışındaki firmware'lerde (ör. Lenovo, HP)
   Secure Boot ve Setup Mode davranışı.
-- **`pkexec` 126** (pencere kapatıldı) masaüstü oturumunda.
+- **`fwupdmgr security`** gerçek donanımda (sanal makinede çalışmıyor,
+  aşağıda).
 
 ## Karşılaştırma matrisi (#14)
 
@@ -141,6 +142,18 @@ desteği olmayan firmware'de anahtar listelemeyi reddediyor.
 Kurulu sistemde modül normal kullanıcıyla ve root ile çalıştırıldı;
 `collect.py` ve yardımcı aracın çıktısı ikisinde de aynı.
 
+İkinci ortamda (kapsayıcısız QEMU 6.2, 4 Aralık) kurulu sistem ve
+canlı ISO `sb_off_keys`, `setup_mode`, `no_sb` kiplerinde yeniden
+ölçüldü; sonuçlar yukarıdakiyle aynı (`tests/vm/results/`). Dikkat:
+Ubuntu'nun `OVMF_CODE_4M.fd` dosyası Secure Boot destekli derlenmiş
+(paketin `README.Debian`'ı: "technically supports Secure Boot"); bu
+dosyayla `no_sb` kipi aslında `setup_mode` olur (`mokutil`: "Platform is
+in Setup Mode", modül `setup_mode` uyarısı veriyor, iki araç uyumlu).
+Secure Boot desteği olmayan firmware için Debian 13'ün (Pardus 25.2 ile
+aynı) `ovmf 2025.02-8+deb13u1` paketi kullanıldı (`OVMF_DIR`,
+`tests/vm/README.md`); bu firmware ile `mokutil` "This system doesn't
+support Secure Boot" diyor ve sonuç yukarıdaki satırla aynı.
+
 ### Ortamlara göre kapsam
 
 | Ortam | Dosyalar | Değişkenler | Durum |
@@ -152,13 +165,15 @@ Kurulu sistemde modül normal kullanıcıyla ve root ile çalıştırıldı;
 | Legacy (BIOS) VM | – | `uefi: false` → `legacy_boot` | yapıldı |
 | Secure Boot açık VM | – | – | açılış reddediliyor (bulgu 12, 13) |
 | Test verisi (`tests/fixtures/roots/`, #8) | sahte dosyalar | sahte değişkenler | birim testinde |
-| `fwupdmgr security` | – | – | **açık**: çalışan `fwupd` hizmeti gerekiyor; VM'deki OVMF için anlamlı sonuç vermez |
+| `fwupdmgr security` | – | – | **sanal makinede ölçülemiyor.** `fwupd` Pardus 25.2 XFCE'de varsayılan olarak kurulu değil; kurulu sistemin geçici bir kopyasına kurulduğunda (`2.0.20-1~deb13u1`) `fwupdmgr security` "HSI unavailable for unprivileged hypervisor" diyor. Gerçek donanımda yapılmalı. |
 
 ## Başarısızlık senaryoları (#14)
 
 | Senaryo | Nasıl denendi | Modülün davranışı | Değerlendirme |
 |---|---|---|---|
-| Yetki reddi | Laboratuvar makinesinde etkin bir parola penceresi olmadan `pkexec` | `pkexec` 127 ile çıkıyor ("No authentication agent found"). Yardımcı araç hiç çalışmıyor; sözleşmeye göre arayüz `esp`'yi `null` bırakır → `esp_not_checked`. | beklenen. 126 (pencere kapatıldı) masaüstü oturumunda denenmeli. |
+| Yetki reddi | Laboratuvar makinesinde etkin bir parola penceresi olmadan `pkexec` | `pkexec` 127 ile çıkıyor ("No authentication agent found"). Yardımcı araç hiç çalışmıyor; sözleşmeye göre arayüz `esp`'yi `null` bırakır → `esp_not_checked`. | beklenen |
+| Parola penceresi kapatıldı | Kurulu Pardus 25.2'nin geçici bir kopyasında yardımcı araç ve polkit eylemi kuruldu; XFCE oturumundan `pkexec` (`tests/vm/pkexec_test.py`) | Türkçe parola penceresi açılıyor (`docs/kanit/pkexec_dialog.png`). "Vazgeç"/Esc: `pkexec` **126** ile çıkıyor ("Request dismissed"), yardımcı araç çalışmıyor → arayüz `esp`'yi `null` bırakır → `esp_not_checked`. Doğru parola: 0 ve şemaya uyan `esp` JSON'u. | beklenen |
+| Parola tekrar sorulur mu (`auth_admin_keep`) | Aynı oturumda art arda `pkexec` | Aynı süreçten ikinci çağrı parola sormadan 0 dönüyor; **yeni bir süreçten** çağrı yeniden soruyor (polkit izni çağıran sürece bağlı tutuyor). | beklenen; arayüz yardımcı aracı hep aynı süreçten çağırdığı için kullanıcıya bir kez sorulur (#11) |
 | ESP okunamıyor | Normal kullanıcı olarak `umask=0077` ile bağlı `/boot/efi` | `pe.inspect_file` → `unreadable`; yardımcı aracın `collect_esp` işlevi üç dosya için de `unreadable` | beklenen; yardımcı aracın neden root gerektirdiğini gösteriyor |
 | ESP bağlı değil | `collect_esp` bağlama noktası olmayan bir dizinde | `errors: ["esp_not_mounted"]`, üç dosya `unreadable`, dosyalara bakılmıyor | beklenen |
 | Okunamayan değişken | Gerçek değişkenlerin kopyası, `SecureBoot` izni `000` | `SecureBoot` → `unreadable` → `secure_boot: null` | beklenen |
@@ -172,10 +187,38 @@ Kurulu sistemde modül normal kullanıcıyla ve root ile çalıştırıldı;
 
 ## Yanlış alarm ve eksik alarm değerlendirmesi
 
-Kural motoru (#5) ve birleştirme (#12) henüz yazılmadığı için bulgu
-düzeyinde test yapılamadı; aşağıdakiler durum nesnesinden ve
-`mimari.md`'deki koşullardan çıkarıldı. #12 bitince yeniden
-denenmeli. Her biri için ayrı issue açılması önerilir.
+Aşağıdaki dokuz madde kural motoru (#5) yazılmadan önce durum
+nesnesinden ve `mimari.md`'deki koşullardan çıkarılmıştı. 4 Aralık'ta
+`rules.py` ile yeniden denendi: `check.sh` artık durum nesnesini
+(`collect.py` + yardımcı aracın `esp` alanı, bir de `esp: null`) kural
+motoruna veriyor; kurulu sistem ve canlı ISO'daki gerçek durumlar
+kullanıldı, bozuk durumlar gerçek durumun tek alanı değiştirilerek
+üretildi. Birleştirme (#12) bitince arayüzden de denenmeli.
+
+Gerçek durumlarda kural motorunun sonucu:
+
+| Ortam | `esp` okundu | `esp: null` |
+|---|---|---|
+| Kurulu Pardus 25.2, Secure Boot kapalı (kullanıcı ve root aynı) | uyarı: `sb_off_grub_unsigned`; bilgi: `sb_off_no_shim` | bilgi: `esp_not_checked` |
+| Canlı ISO, Secure Boot kapalı | bilgi: `check_unavailable` (shim), `check_unavailable` (grub) | bilgi: `esp_not_checked` |
+| Canlı ISO, Setup Mode | uyarı: `setup_mode`; bilgi: `check_unavailable` ×2 | uyarı: `setup_mode`; bilgi: `esp_not_checked` |
+| Canlı ISO, Secure Boot desteği olmayan firmware (Debian OVMF) | bilgi: `check_unavailable` ×2 | bilgi: `esp_not_checked` |
+
+Maddelerin bugünkü durumu:
+
+| # | Madde | Durum (4 Aralık, `rules.py`) |
+|---|---|---|
+| 1 | `packages.grub-efi-amd64-signed` yanıltıcı | **Giderildi** (kurallar `packages` alanını kullanmıyor). Mesajlar (#9) da kullanmamalı. |
+| 2 | Kurulu Pardus'ta shim yok → `check_unavailable` | **Giderildi.** Gerçek kurulu sistemde `sb_off_no_shim` (bilgi) çıkıyor, `check_unavailable` yok. |
+| 3 | Bozuk GRUB için eksik alarm | **Sürüyor.** ESP'deki GRUB `malformed` ya da `missing` iken yalnızca bilgi düzeyinde `check_unavailable` (grub) çıkıyor; genel sonuç "bilgi". Issue açılmalı (#5'in devamı). |
+| 4 | Bozuk imza "imzalı" görünüyor | **Ölçüm sınırı, değişmedi** (karar 2, #21). Pardus'un kendi kurulumunda shim olmadığı için `sb_off_chain_signed` zaten çıkmıyor. |
+| 5 | ESP normal kullanıcıya açık | Kural sorunu değil; iki kurulumda yeniden ölçüldü, kullanıcı ve root sonuçları aynı. |
+| 6 | Doğrulama kapalıyken `sb_on_grub_changed` | **Giderildi.** `MokSBStateRT` = 1 iken yalnızca `shim_validation_disabled` çıkıyor; doğrulama açıkken aynı durum `sb_on_grub_changed` veriyor (doğru alarm). |
+| 7 | Canlı USB'de EFI incelemesi anlamsız | **Sürüyor**, gerçek canlı oturumda ölçüldü: yardımcı araç `esp_not_mounted` dönüyor, kurallar shim ve GRUB için iki `check_unavailable` üretiyor. Uyarı değil ama kullanıcıdan boşuna parola isteniyor. Arayüz (#10, #11) ve #12'de ele alınmalı. |
+| 8 | Kurulu GRUB'da SBAT yok → `check_unavailable` | **Giderildi** (shim yokken SBAT kontrolü atlanıyor, birleştirme kuralı 18). |
+| 9 | Yedek önyükleyicinin olmaması | **Giderildi** (kurallar `fallback`'e bakmıyor). |
+
+Ayrıntılar aşağıda (ilk değerlendirme, 1 Aralık):
 
 1. **`packages.grub-efi-amd64-signed` yanıltıcı.** Pardus'ta paket kurulu
    olsa bile imzalı GRUB anlamına gelmiyor (bulgu 1). Bu alan bir kural

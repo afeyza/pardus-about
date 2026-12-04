@@ -1,0 +1,111 @@
+===== os-release
+PRETTY_NAME="Pardus GNU/Linux 25 (yirmibes)"
+VERSION_ID="25.2"
+
+===== cmdline
+BOOT_IMAGE=/live/vmlinuz boot=live components locales=en_US.UTF-8 keyboard-layouts=en username=pardus hostname=pardus user-fullname=Pardus findiso= vga=791 splash quiet console=tty0 console=ttyS0,115200 --
+
+===== uname
+6.12.95+deb13-amd64
+
+===== efi
+/sys/firmware/efi
+MokListRT-605dab50-e046-4300-abb6-3dd810dd8b23
+MokListTrustedRT-605dab50-e046-4300-abb6-3dd810dd8b23
+MokListXRT-605dab50-e046-4300-abb6-3dd810dd8b23
+SbatLevelRT-605dab50-e046-4300-abb6-3dd810dd8b23
+SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c
+
+===== mokutil --sb-state
+SecureBoot disabled
+
+===== mokutil --list-enrolled (subjects)
+[key 1]
+        Subject: CN=Debian Secure Boot CA
+
+===== mokutil --list-sbat-revocations
+sbat,1,2021030218
+
+===== /boot/efi mount
+
+===== /boot/efi tree
+find: ‘/boot/efi’: No such file or directory
+
+===== kernel files
+-rw-r--r-- 1 root root 12122048 Jul  4 18:24 /boot/vmlinuz-6.12.95+deb13-amd64
+-r--r--r-- 2 root root 12122048 Jul  4 18:24 /run/live/medium/live/vmlinuz
+-r--r--r-- 2 root root 12122048 Jul  4 18:24 /run/live/medium/live/vmlinuz-6.12.95+deb13-amd64
+
+===== dpkg signed
+ii firmware-sof-signed 2025.01-1
+ii fonts-cantarell 0.303.1-4
+ii linux-image-6.12.95+deb13-amd64 6.12.95-1
+
+===== efibootmgr
+/mnt/share/check.sh: 20: efibootmgr: not found
+
+===== collect.py (as root)
+{
+ "schema": 1,
+ "live_session": true,
+ "firmware": {
+  "uefi": true,
+  "secure_boot": false,
+  "setup_mode": false
+ },
+ "shim": {
+  "validation_disabled": false,
+  "mok_hashes": [],
+  "sbat_level": {}
+ },
+ "kernel": {
+  "path": "/run/live/medium/live/vmlinuz-6.12.95+deb13-amd64",
+  "status": "ok",
+  "pe": {
+   "signed": true,
+   "signature_count": 1,
+   "authenticode_sha256": "b2557b04fba1468dc80210639c0b48e28ab433da2eedaa820dec7b8da29559a1",
+   "sbat": null,
+   "vendor_cert_present": null
+  }
+ },
+ "packages": {
+  "shim-signed": false,
+  "grub-efi-amd64-signed": false
+ },
+ "esp": null
+}
+
+===== helper (as root)
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "unreadable", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "unreadable", "pe": null}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "unreadable", "pe": null}], "errors": ["esp_not_mounted"]}
+
+===== rules (as root): state = collect.py + helper esp, and esp null
+## with_esp overall=info
+   info check_unavailable shim
+   info check_unavailable grub
+## esp_null overall=info
+   info esp_not_checked 
+## state {"esp": {"errors": ["esp_not_mounted"], "files": [{"path": "/boot/efi/EFI/pardus/shimx64.efi", "pe": null, "role": "shim", "status": "unreadable"}, {"path": "/boot/efi/EFI/pardus/grubx64.efi", "pe": null, "role": "grub", "status": "unreadable"}, {"path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "pe": null, "role": "fallback", "status": "unreadable"}], "path": "/boot/efi"}, "firmware": {"secure_boot": false, "setup_mode": false, "uefi": true}, "kernel": {"path": "/run/live/medium/live/vmlinuz-6.12.95+deb13-amd64", "pe": {"authenticode_sha256": "b2557b04fba1468dc80210639c0b48e28ab433da2eedaa820dec7b8da29559a1", "sbat": null, "signature_count": 1, "signed": true, "vendor_cert_present": null}, "status": "ok"}, "live_session": true, "packages": {"grub-efi-amd64-signed": false, "shim-signed": false}, "schema": 1, "shim": {"mok_hashes": [], "sbat_level": {}, "validation_disabled": false}}
+
+===== compare_tools efivars
+| Değer | modül | mokutil | Uyumlu |
+|---|---|---|---|
+| Secure Boot açık | `False` | `False` | evet |
+| Setup Mode | `False` | `False` | evet |
+| shim doğrulaması kapalı | `False` | `False` | evet |
+| MokListRT X.509 sayısı | `1` | `1` | evet |
+| SbatLevelRT bileşenleri | `{}` | `{}` | evet |
+
+mismatches: 0
+
+===== sha256 /run/live/medium/EFI/boot/bootx64.efi
+e103c5d02657879f141b086ed703584d28bb9e2721b423333be085ee1b4d397b  /run/live/medium/EFI/boot/bootx64.efi
+
+===== sha256 /run/live/medium/EFI/boot/grubx64.efi
+0259ef21f4c4f715347b1c3b10fb3f6100d89dbecf796ee26fefaee98b02e935  /run/live/medium/EFI/boot/grubx64.efi
+
+===== sha256 /run/live/medium/EFI/boot/mmx64.efi
+30ea13138310f0819c1d875fcf3a6cdce8a1607cfd7578053a2df894a41630ae  /run/live/medium/EFI/boot/mmx64.efi
+
+===== done
