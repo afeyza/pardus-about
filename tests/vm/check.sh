@@ -24,6 +24,25 @@ import json, sys; sys.path.insert(0, 'src')
 from util.boothealth import collect
 print(json.dumps(collect.collect('/'), indent=1))"
 section "helper (as $(id -un))"; python3 -B src/BootHealthHelper.py
+section "rules (as $(id -un)): state = collect.py + helper esp, and esp null"
+python3 -B -c "
+import json, subprocess, sys; sys.path.insert(0, 'src')
+from util.boothealth import collect, rules
+state = collect.collect('/')
+try:
+    esp = json.loads(subprocess.run([sys.executable, '-B', 'src/BootHealthHelper.py'],
+                                    capture_output=True, text=True).stdout)
+except ValueError:
+    esp = None
+for label, value in (('with_esp', esp), ('esp_null', None)):
+    state['esp'] = value
+    result = rules.evaluate(state)
+    print('##', label, 'overall=' + result['overall'])
+    for f in result['findings']:
+        print('  ', f['level'], f['id'], f.get('subject') or f.get('variant') or '')
+state['esp'] = esp
+print('## state', json.dumps(state, sort_keys=True))
+"
 section "compare_tools efivars"; PATH=$S/bin:$PATH LD_LIBRARY_PATH=$S/lib python3 -B tests/compare_tools.py efivars 2>&1
 for f in /boot/efi/EFI/pardus/*.efi /boot/efi/EFI/BOOT/*.EFI /run/live/medium/EFI/boot/*.efi; do
   [ -f "$f" ] && { section "sha256 $f"; sha256sum "$f"; }
