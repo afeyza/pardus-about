@@ -35,7 +35,11 @@ değerlendirmenizi rica ederiz.
 3. Debian'ın `grub-install` yaması imzalı GRUB dosyası
    (`/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed`) bulunmadığında
    Secure Boot kipini kapatıyor; bu yüzden kurulu sistemde de
-   `EFI/pardus/grubx64.efi` imzasız olur ve shim kopyalanmaz.
+   `EFI/pardus/grubx64.efi` imzasız olur ve shim kopyalanmaz. Kurulu
+   sistemde bu dizin gerçekten yok; `EFI/pardus/grubx64.efi`,
+   `grub-install`'ın ürettiği `/boot/grub/x86_64-efi/core.efi` ile bayt
+   bayt aynı ve hiçbir paketteki EFI dosyasıyla aynı değil. İki ayrı
+   kurulumda aynı dosya üretildi (SHA-256 `349f0e4e…7d9a`).
 4. Pardus GRUB'unun `.sbat` bölümü `grub,5` bildiriyor
    (`debian/sbat.pardus.csv.in`); Debian'ın aynı kaynaktan ürettiği
    GRUB `grub,7` bildiriyor. shim 16.1'in gömülü SBAT seviyesi bugün
@@ -99,6 +103,15 @@ No signature table present
 
 $ efibootmgr -v | grep pardus
 Boot0003* pardus  HD(1,GPT,…)/File(\EFI\pardus\grubx64.efi)
+
+$ ls /usr/lib/grub/x86_64-efi-signed
+ls: '/usr/lib/grub/x86_64-efi-signed' ögesine erişilemedi: Böyle bir dosya ya da dizin yok
+
+$ sha256sum /boot/efi/EFI/pardus/grubx64.efi /boot/grub/x86_64-efi/core.efi \
+            /usr/lib/grub/x86_64-efi/monolithic/grubx64.efi
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/efi/EFI/pardus/grubx64.efi
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/grub/x86_64-efi/core.efi
+ef02b99e18268251f173c7bcff5302f0fa1eec1e099f28355c4b969b1ee866a3  /usr/lib/grub/x86_64-efi/monolithic/grubx64.efi
 ```
 
 Tüm ölçümler, yöntem ve yeniden üretme betikleri:
