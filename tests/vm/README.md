@@ -37,7 +37,21 @@ tests/vm/installed_check.py sb_off_keys pardus_17g.qcow2 17g
 ```
 
 QEMU 7.1'den eski sürümlerde ekran görüntüsü PPM olarak alınıp PNG'ye
-çevrilir (`pillow` gerekir). Sanal makineyi görmek için
+çevrilir (`pillow` gerekir).
+
+**`no_sb` için firmware:** Ubuntu'nun `OVMF_CODE_4M.fd` dosyası Secure
+Boot destekli derlenmiştir; onunla `no_sb` kipi aslında Setup Mode'dur.
+Debian 13'ün (Pardus 25.2 ile aynı) OVMF'si root olmadan açılıp
+`OVMF_DIR` ile gösterilir:
+
+```bash
+curl -O https://deb.debian.org/debian/pool/main/e/edk2/ovmf_2025.02-8+deb13u1_all.deb
+dpkg-deb -x ovmf_2025.02-8+deb13u1_all.deb ovmf-debian
+export OVMF_DIR=$PWD/ovmf-debian/usr/share/OVMF
+```
+
+Sonuç dosyaları ve geçici diskler `PARDUS_VM_OUT` altına yazılır
+(varsayılan `$PARDUS_VM_DIR/out`). Sanal makineyi görmek için
 `VM_DISPLAY=vnc=127.0.0.1:1` (VNC, 5901 portu) ya da `VM_DISPLAY=gtk`.
 
 ## Firmware kipleri (`run_vm.sh MODE`)
@@ -58,7 +72,23 @@ QEMU 7.1'den eski sürümlerde ekran görüntüsü PPM olarak alınıp PNG'ye
 | `install_17g_run.py [MODE]` | Canlı oturumda Pardus'un kendi kurucu motorunu (`pardus-installer` 4.0.1) GUI'nin "otomatik kurulum" değerleriyle çalıştırır (`install_17g.py`): tüm disk, ext4, Türkçe klavye, kullanıcı `pardus`/`pardus` |
 | `installed_check.py MODE DISK TAG` | Kurulu diski açar, tty2'den giriş yapıp yalnızca bu açılış için seri konsol başlatır, `check.sh`'i kullanıcı ve root olarak çalıştırır |
 | `check.sh` | Konukta çalışır: EFI değişkenleri, `mokutil`, `/boot/efi`, paketler, `collect.py`, yardımcı araç, `compare_tools.py efivars` |
+| `installed_run.py [--overlay] NAME 'CMD'` | Kurulu diski açar, `CMD`'yi seri konsolda `pardus` kullanıcısıyla çalıştırır (`{sudo}` root için). `--overlay`: kurulu diskin geçici bir kopyası, örneğin paket kurmak için |
+| `pkexec_test.py` | Geçici kopyada yardımcı aracı ve polkit eylemini kurar, XFCE oturumundan `pkexec`'i çalıştırır: pencere kapatıldı (126), parola (0), `auth_admin_keep` |
 | `vmctl.py` | QMP ve seri port: ekran görüntüsü, tuş gönderme, komut çalıştırma |
 
 Kurulu sistemde hiçbir dosya değiştirilmez: seri konsol `systemctl
 start` ile yalnızca o açılış için başlatılır.
+
+## Örnekler
+
+```bash
+# Kurulu GRUB paketlerdeki EFI dosyalarıyla aynı mı? (#7, bulgu 4)
+tests/vm/installed_run.py grub_pkg_compare \
+  '{sudo} sha256sum /boot/efi/EFI/pardus/grubx64.efi /boot/grub/x86_64-efi/core.efi;
+   for f in $(find /usr/lib/grub -name "*.efi*"); do sha256sum $f; dpkg -S $f; done;
+   ls /usr/lib/grub/x86_64-efi-signed'
+# fwupdmgr security (#14): sanal makinede "HSI unavailable"
+tests/vm/installed_run.py --overlay --timeout 900 fwupd_security \
+  '{sudo} apt-get update -q >/dev/null; {sudo} apt-get install -y -q fwupd >/dev/null;
+   fwupdmgr security'
+```
