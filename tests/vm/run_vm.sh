@@ -13,13 +13,17 @@
 # udocker), PARDUS_CONTAINER (default pardus252), UDOCKER_DIR as usual.
 # The container (or, in native mode, the host) needs qemu-system-x86,
 # qemu-utils and ovmf installed.
+# OVMF_DIR: see below.
 # VM_DISPLAY: QEMU -display value (default none); e.g. vnc=127.0.0.1:1.
 set -eu
 MODE=$1; shift
 VM=${PARDUS_VM_DIR:-$HOME/pardus-vm}
 # D: the VM directory as QEMU sees it.
 if [ "${PARDUS_VM_NATIVE:-0}" = 1 ]; then D=$VM; else D=/vm; fi
-O=/usr/share/OVMF
+# OVMF_DIR: firmware images (default /usr/share/OVMF). Ubuntu's
+# OVMF_CODE_4M.fd supports Secure Boot, so no_sb needs Debian/Pardus
+# images there (see README).
+O=${OVMF_DIR:-/usr/share/OVMF}
 case $MODE in
   sb_on)       CODE=$O/OVMF_CODE_4M.ms.fd;      VARS_SRC=$O/OVMF_VARS_4M.ms.fd ;;
   sb_off_keys) CODE=$O/OVMF_CODE_4M.ms.fd;      VARS_SRC=$D/vars_sb_off_keys.fd ;;
