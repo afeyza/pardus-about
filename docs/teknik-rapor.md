@@ -338,9 +338,28 @@ Kullanılabilirlik bulguları teknik testlerden ayrı verilir.
 
 ### 7.1 Birim testleri (Feyza)
 
-> Yazılacak: modül testleri (sentetik PE dosyaları, ISO'dan çıkarılan
-> gerçek EFI dosyaları, her bulgu kimliği, null alanlarda yanlış alarm
-> olmaması); test sayısı nihai commit ile birlikte.
+Teşhis modülünün testleri `tests/` altında, yalnızca `unittest` ile
+yazıldı. Pardus kurulu olmayan bir makinede de çalışırlar ve her PR'da
+CI'da koşarlar. 4 Aralık 2026 itibarıyla modülün 195 testi var (`pe` 38,
+`efivars` 42, `collect` 38, `rules` 61, `check` 16). Testler dört şeyi
+güvenceye alır:
+
+- **Ayrıştırıcıların doğruluğu.** PE testleri hem testte üretilen
+  sentetik dosyalarla (`pe_builder.py`) hem ISO'dan çıkarılan gerçek shim
+  ve GRUB dosyalarıyla çalışır. Authenticode özeti, kurulu olduğunda LIEF
+  kütüphanesinin hesabıyla karşılaştırılır.
+- **Yanlış alarm olmaması.** Durum nesnesindeki her alan tek tek `null`
+  yapılır ve hiçbirinin uyarı üretmediği denetlenir.
+- **Her bulgu kimliğinin sınanması.** Her kimlik en az bir testte
+  üretilir; ayrıca her kimliğin `docs/mimari.md`'de belgelendiği bir
+  testle denetlenir, böylece kod ile belge birbirinden kopamaz.
+- **Gerçek sistem durumu.** Pardus 25.2 sanal makinesinde alınan durum
+  nesnesi bir teste dönüştürüldü (`test_stock_pardus_25_2_install`).
+  `check.py` testleri `pkexec`'i hiç çalıştırmaz; parola penceresinin
+  kapatılması ve yetki verilmemesi sahte bir çalıştırıcıyla sınanır.
+
+Testler 28 Kasım'da Pardus 25.2'de (Python 3.13.5) de çalıştırıldı ve
+geçti. Son haliyle gerçek sistemdeki doğrulama 7.2'dedir.
 
 ### 7.2 Test ortamı ve gerçek sistem doğrulaması (Kıvanç)
 
@@ -368,9 +387,51 @@ Sorumlu: Sena
 
 Sorumlu: Feyza
 
-> Yazılacak: ulaşılan sonuç; bilinen hatalar, eksikler ve kısıtlar;
-> isteğe bağlı işlevlerin akıbeti (#21, #22, #23 yapılmadı, nedenleri).
-> Kaynak: `docs/bilinen-kisitlar.md`.
+### 9.1 Sonuç
+
+Önyükleme Sağlığı modülünün teşhis çekirdeği tamamlandı ve gerçek bir
+Pardus 25.2 kurulumunda çalıştırıldı. Modül root gerektirmeden firmware,
+EFI değişkenleri, çekirdek ve paketlerden bir durum nesnesi oluşturur;
+kullanıcı isterse `pkexec` ile EFI bölümündeki dosyaları inceler; her
+durum için tek ve geri alınabilir bir öneri içeren bulgular üretir.
+
+Test edilen kurulumda modül, ESP'de shim olmadığını ve GRUB'un imzasız
+olduğunu bularak "Secure Boot'u açmayın" uyarısını verdi; Pardus'un
+kullanıcıya hiçbir yerde söylemediği bir durumu teşhis etti.
+
+`[TESLİMDEN ÖNCE GÜNCELLENECEK]` Arayüz entegrasyonunun (#10, #11, #12)
+son durumu.
+
+### 9.2 Kısıtlar
+
+Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
+`docs/bilinen-kisitlar.md`'dedir. Özet:
+
+| Kısıt | Etkisi |
+|---|---|
+| İmzanın geçerliliği doğrulanmaz, yalnızca varlığına bakılır | "İmzalı" görünen bir dosyayı firmware reddedebilir; öneriler açılışı garanti etmez |
+| EFI bölümünde yalnızca sabit yollar ve x86_64 | Başka klasördeki bir shim görülmez; başka mimariler desteklenmez |
+| Modül yalnızca teşhis eder, zinciri düzeltmez | Debian'ın imzalı GRUB'u önerilmez (Pardus'un GRUB'unu değiştirir, ilk güncellemede geri döner) |
+| shim çalışmadıysa MOK ve SBAT kontrolleri yapılamaz | Bu alanlar "bilinmiyor" olur |
+| EFI bölümünü incelemek parola ister | Parola verilmezse sonuç kısmidir |
+| Yalnızca tek bir Pardus 25.2 ortamında denendi; Secure Boot açık senaryosu gerçek sistemde denenmedi | Sonuçlar test edilen kuruluma göre ifade edildi |
+
+### 9.3 İsteğe bağlı işlevlerin akıbeti
+
+| İşlev | Durum | Nedeni |
+|---|---|---|
+| GRUB ve çekirdek imzasının kriptografik doğrulanması (#21) | yapılmadı | süre; `db` anahtarlarına kadar X.509 zincirini ayrıştırmak ayrı bir iş ve root altında saldırı yüzeyini büyütür |
+| Forum için kopyalanabilir özet (#22) | yapılmadı | süre |
+| Firmware ve aygıt teşhis katmanı (#23) | yapılmadı | süre |
+
+Üçü de 3 Aralık 2026'da grup kararıyla kapsamdan çıkarıldı.
+
+### 9.4 Gelecek çalışma
+
+- Kriptografik imza doğrulaması (#21).
+- Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
+  sabit yollara bağımlılık kalkar.
+- Test edilen kurulumdaki durumun Pardus'a bildirilmesi (#19).
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 
