@@ -259,9 +259,66 @@ Sorumlu: herkes kendi bileşenini, kendi sapmalarıyla birlikte yazar.
 
 ### 6.1 Teşhis modülü ve entegrasyon (Feyza)
 
-> Yazılacak: `pe.py`, `efivars.py`, `collect.py`, `rules.py`, `check.py`
-> ve komut satırı girişi; öneriden sapmalar ve nedenleri. Kaynak:
-> `docs/mimari.md`, "Sapmalar" ve birleştirme kuralları 13-18.
+#### 6.1.1 Dosyalar
+
+| Dosya | Satır | Test | Görevi |
+|---|---|---|---|
+| `pe.py` | 275 | 38 | PE/COFF ayrıştırma, imza tablosu, Authenticode özeti, `.sbat` |
+| `efivars.py` | 223 | 42 | EFI değişkenleri, `EFI_SIGNATURE_LIST`, `SbatLevelRT` |
+| `collect.py` | 222 | 38 | yetkisiz toplama: firmware, shim, çekirdek, paketler |
+| `rules.py` | 287 | 61 | kural motoru: 15 bulgu kimliği, 18 birleştirme kuralı |
+| `check.py` | 92 | 16 | arayüz için adım adım giriş noktaları, `pkexec` çağrısı |
+| `__main__.py` | 66 | (`check` testlerinde) | komut satırı: `python3 -m util.boothealth` |
+
+Satır ve test sayıları 4 Aralık 2026'daki `onyukleme-sagligi` dalına
+göredir. Modülün hiçbir dosyası standart kütüphane dışında bir şey içe
+aktarmaz. Testler `unittest` ile yazıldı ve her PR'da CI'da çalışır.
+
+#### 6.1.2 Gerçekleştirim ayrıntıları
+
+- **`pe.py`:** PE bölüm adları 8 baytla sınırlı; `.vendor_cert` gibi uzun
+  adlar `/4` biçiminde durur ve COFF dizgi tablosundan okunur. ISO'daki
+  gerçek shim dosyasında bu durumla karşılaşıldı. Her okuma dosya
+  sınırına göre denetlenir; bozuk dosya hata fırlatmaz, `malformed` olarak
+  döner. Authenticode özeti bağımsız bir kütüphanenin (LIEF) hesabıyla
+  karşılaştırılarak doğrulandı.
+- **`efivars.py`:** shim büyük `MokListRT` değişkenini `MokListRT1`,
+  `MokListRT2`… diye böler; bunlar birleştirilerek okunur. `SbatLevelRT`'den
+  her bileşen için en yüksek iptal sürümü alınır.
+- **`collect.py`:** çalışan çekirdek `uname -r` ile bulunur. Canlı
+  oturumda canlı ortamdaki çekirdek dosyası aranır; bulunamazsa `/boot`'taki
+  dosyaya geçilmez ve sonuç "bilinmiyor" olur. Paket durumu `dpkg` durum
+  dosyasından okunur.
+- **`rules.py`:** iki ana dal var (Secure Boot açık / kapalı). 18
+  birleştirme kuralı bulguların birbiriyle çelişmemesini sağlar; örneğin
+  ESP okunmadıysa zincir hakkında iddia kurulmaz ve aynı konu için
+  "kontrol edilemedi" bir kez bildirilir.
+- **`check.py` ve komut satırı:** modül arayüze ayrı adımlarla açılır
+  (karar 6). `pkexec`'in 126 ve 127 çıkış kodları "iptal" ve "yetki yok"
+  olarak ayrılır.
+
+#### 6.1.3 Öneriden sapmalar ve nedenleri
+
+| Sapma | Neden |
+|---|---|
+| Önerideki sekiz senaryo 15 bulgu kimliğine dönüştü | "GRUB veya çekirdek imzasız" senaryosu ikiye bölündü, çünkü nedenleri ve çözümleri farklı. Altı yeni bulgu eklendi: `sb_on_grub_changed`, `sb_on_kernel_unsigned`, `sb_off_shim_unsigned`, `sb_off_no_shim`, `esp_not_checked`, `check_unavailable`. |
+| `sb_off_shim_unsigned` ve `sb_off_no_shim` eklendi | İlki olmadan imzasız bir shim boş bir "sağlıklı" sonuç veriyordu. İkincisi, gerçek Pardus kurulumunda ESP'de shim bulunmaması üzerine eklendi. |
+| Kanıt türleri genişletildi (`booted_with_secure_boot`, `state`) | Mesajın kurabileceği iddiayı sınırlamak için. |
+| Öneri metinleri yumuşatıldı | İmza yalnızca var/yok olarak kontrol edildiği için "Secure Boot'u açabilirsiniz" yerine "imza bulundu ama doğrulanmadı, açılış garanti edilemez". |
+| Birleştirme kuralları 13, 14, 16, 17 ve 18 eklendi | Belirsiz durumda "sağlıklı" denmemesi (13); SBAT'ın kısmen okunmaması (14); shim'in yokluğunun "kontrol edilemedi" sayılmaması (16); Debian GRUB'unun önerilmemesi (17); shim yokken SBAT'ın denetlenmemesi (18). |
+| efivarfs'ın bağlı olup olmadığı ayrıca kontrol ediliyor; canlı oturumda `/boot`'a dönülmüyor | "null = bilinmiyor" ilkesinin tutarlı uygulanması. |
+| `check.py` ve komut satırı girişi eklendi | Öneride yoktu. Parolanın ne zaman sorulacağını kullanıcıya bırakmak ve arayüz olmadan uçtan uca test için. |
+| Kriptografik imza doğrulaması (isteğe bağlı) yapılmadı | Süre nedeniyle kapsamdan çıkarıldı (#21); bkz. 9. bölüm. |
+
+#### 6.1.4 Gerçekleştirim sırasında bulunan ve düzeltilen hatalar
+
+| Hata | Nasıl bulundu | Düzeltme |
+|---|---|---|
+| Bozuk bir `.sbat` satırı sessizce atlanıyordu; atlanan bileşen iptal kontrolünden düşüyordu | kod incelemesi | Bölümün tamamı "bilinmiyor" sayılıyor (kural 14) |
+| efivarfs bağlı değilken Secure Boot "kapalı" görünüyordu | kod incelemesi | Bağlama noktası ya da en az bir değişken şartı |
+| Bu düzeltme Legacy BIOS'ta `false` yerine `null` döndürüyordu | sahte kök dizin testleriyle (#8) birleştirme denemesi | UEFI yoksa her zaman `false` |
+| Bir test `assertFalse(None)` yüzünden `false` ile `null`'u ayırt etmiyordu | testleri sıkılaştırırken | Üç değerli alanlar `assertIs` ile sınanıyor |
+| Gerçek Pardus'ta gereksiz bir "SBAT kontrol edilemedi" satırı çıkıyordu | sanal makinede uçtan uca çalıştırma | Kural 18 |
 
 ### 6.2 Yardımcı araç, polkit ve teslim paketi (Kıvanç)
 
