@@ -77,10 +77,128 @@ Sorumlu: herkes kendi bileşenini yazar.
 
 Sorumlu: Feyza
 
-> Yazılacak: bileşen şeması ve veri akışı (collect → yardımcı araç →
-> rules → messages → arayüz); durum nesnesi ve bulgu nesnesi; mimari
-> kararlar ve gerekçeleri. Kaynak: `docs/mimari.md`. Arayüz ve yardımcı
-> araç kutularını Sena ve Kıvanç doğrular.
+<!--
+Doğrulanmayı bekleyenler (4 Aralık):
+- Sena: sayfa açılınca parolasız kontrol kendiliğinden mi çalışacak;
+  "EFI bölümünü incele" düğmesi ve parola akışı Şema 2'deki gibi mi;
+  messages.py variant/subject alanlarını kullanacak mı; boot_health.json
+  rapor üretilirken root yetkisiyle mi yazılacak (karar 3).
+- Kıvanç: yardımcı aracın yalnızca üç sabit dosyayı okuduğu ve her zaman
+  0 ile çıktığı (koddan doğrulandı, onay bekleniyor).
+-->
+
+Modül, pardus-about'a eklenen bağımsız bir alt pakettir
+(`src/util/boothealth/`). Mevcut koda dokunduğu yerler sınırlıdır:
+arayüze eklenen sayfa, sistem raporuna eklenen bir dosya ve yeni bir
+polkit eylemi. Ayrıntılı şema ve kararlar `docs/mimari.md`'dedir.
+
+### 5.1 Bileşenler ve yetki sınırı
+
+```mermaid
+flowchart LR
+    subgraph U["Normal kullanıcı"]
+        EV["efivars.py<br/>EFI değişkenleri"]
+        PE1["pe.py<br/>PE ayrıştırıcı"]
+        CO["collect.py<br/>yetkisiz toplama"]
+        RU["rules.py<br/>kural motoru"]
+        CH["check.py<br/>giriş noktaları"]
+        MS["messages.py<br/>bulgu → metin"]
+        UI["GTK sayfası"]
+        EV --> CO
+        PE1 -->|/boot/vmlinuz| CO
+        CO -->|durum nesnesi, esp = null| CH
+        CH --> RU
+        RU -->|bulgular| MS --> UI
+    end
+    subgraph R["root (pkexec, yalnızca kullanıcı isterse)"]
+        HE["BootHealthHelper.py<br/>EFI bölümü: shim, GRUB, yedek"]
+        PE2["pe.py"]
+        PE2 --> HE
+    end
+    UI -.->|EFI bölümünü incele| CH
+    CH -.->|pkexec| HE
+    HE -.->|JSON: esp alanı| CH
+```
+
+*Şema 1. Bileşenler ve yetki sınırı. Kesikli oklar yalnızca kullanıcı
+EFI bölümünün incelenmesini istediğinde çalışır.*
+
+| Bileşen | Görevi | Yetki |
+|---|---|---|
+| `pe.py` | EFI dosyalarında imza tablosu, Authenticode özeti, `.sbat` | çağıranın yetkisi |
+| `efivars.py` | SecureBoot, SetupMode, MOK ve SBAT değişkenleri | normal kullanıcı |
+| `collect.py` | değişkenler, çalışan çekirdek, paket durumu → durum nesnesi | normal kullanıcı |
+| `BootHealthHelper.py` | EFI bölümündeki dosyalar → durum nesnesinin `esp` alanı | root (`pkexec`) |
+| `rules.py` | durum nesnesi → bulgu listesi | — |
+| `check.py` | arayüze adım adım giriş noktaları, komut satırı | normal kullanıcı |
+| `messages.py`, sayfa | bulgu kimliği → Türkçe metin ve görünüm | normal kullanıcı |
+
+### 5.2 Veri akışı
+
+```mermaid
+sequenceDiagram
+    actor K as Kullanıcı
+    participant S as Önyükleme Sağlığı sayfası
+    participant C as check.py
+    participant H as BootHealthHelper.py (root)
+    K->>S: sayfayı açar
+    S->>C: collect_state() + evaluate()
+    C-->>S: bulgular (esp_not_checked dahil)
+    S-->>K: sonuç hemen görünür
+    K->>S: "EFI bölümünü incele"
+    S->>C: read_esp() (arka plan iş parçacığında)
+    C->>H: pkexec
+    H-->>K: parola penceresi
+    alt parola girildi
+        H-->>C: esp JSON
+        C-->>S: evaluate(add_esp(...))
+        S-->>K: tam sonuç
+    else iptal / yetki yok
+        C-->>S: esp_not_checked (cancelled / denied)
+        S-->>K: kısmi sonuç ve nedeni
+    end
+```
+
+*Şema 2. Kullanıcının yaşadığı akış.*
+
+Akış iki aşamalıdır. Önce root gerektirmeyen her şey toplanır ve sonuç
+hemen gösterilir. EFI bölümü ancak kullanıcı isterse ve parolasını
+girerse incelenir. Yetki verilmezse modül kısmi bir sonuç üretir ve neyin
+incelenmediğini bildirir (`esp_not_checked`). Parola beklenirken arayüz
+donmasın diye yalnızca bu adım arka plan iş parçacığında çalışır.
+
+### 5.3 Durum nesnesi ve bulgular
+
+Bileşenler arasında tek bir JSON nesnesi taşınır: firmware, shim,
+çekirdek, paketler ve EFI bölümü. Tasarımın temel ilkesi **"null =
+bilinmiyor"**: her mantıksal alan `true`, `false` ya da `null` olabilir.
+Okunamayan bir değer hiçbir zaman uyarıya dönüşmez; kural motoru onun
+yerine "kontrol edilemedi" (`check_unavailable`) bildirir. Dosyaların
+durumu da ayrı tutulur (`ok`, `missing`, `unreadable`, `malformed`);
+böylece "dosya yok" ile "dosya okunamadı" birbirine karışmaz.
+
+Kural motoru her bulgu için bir kimlik, bir seviye (`ok`, `info`,
+`warning`) ve bir kanıt türü üretir. Kanıt türü, mesajın kurabileceği en
+güçlü iddiayı sınırlar: örneğin `signature_present` "imza bulundu" demeye
+izin verir, "geçerli imza" demeye izin vermez. Kural motoru metin
+üretmez; metinler `messages.py`'de çevrilebilir biçimde durur. Bulgu
+kimliklerinin tam listesi ve her biri için önerilen tek adım
+`docs/mimari.md`, "Bulgu kimlikleri" bölümündedir.
+
+### 5.4 Mimari kararlar
+
+| # | Karar | Kısa gerekçe |
+|---|---|---|
+| 1 | Modül ayrı bir alt pakettir | iş bölümü dosya sınırlarıyla örtüşür; GTK olmadan test edilebilir |
+| 2 | İmzanın yalnızca varlığına bakılır | standart kütüphanede ASN.1 ayrıştırıcı yok; root altında saldırı yüzeyi büyümesin |
+| 3 | Rapor özeti `boot_health.json` olarak eklenir | rapor zaten root yetkisiyle üretiliyor; ikinci parola gerekmez |
+| 4 | Yardımcı araç ayrı dosya ve ayrı polkit eylemidir | parametre almaz, kullanıcı onayıyla çalışır |
+| 5 | Her bulguya tek ve geri alınabilir bir adım önerilir | yanlış seçimin bedeli sistemin açılmaması olabilir |
+| 6 | Modül arayüze ayrı adımlarla açılır | parolanın ne zaman sorulacağına kullanıcı karar verir; sistem iki kez toplanmaz |
+| 7 | Komut satırı girişi | arayüz olmadan uçtan uca test ve demo |
+
+Gerekçelerin tamamı ve değerlendirilen alternatifler: `docs/mimari.md`,
+"Kararlar ve gerekçeleri".
 
 ## 6. Gerçekleştirim
 
