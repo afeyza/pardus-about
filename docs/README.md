@@ -5,8 +5,13 @@ uygulamasının bir fork'udur. TOBB ETÜ BİL461 İşletim Sistemleri dersi
 kapsamında, uygulamaya salt okunur bir **Önyükleme Sağlığı** modülü
 eklenmektedir.
 
-Kök dizindeki `README.md` Pardus'un özgün dosyasıdır ve değiştirilmez.
-Projeye ait her belge bu `docs/` klasöründedir.
+Bu dosya teslim paketinde kök `README.md` olarak yer alır
+(`scripts/teslim.py`). Kaynak koddaki kök `README.md` ise Pardus'un
+özgün dosyasıdır ve değiştirilmez; projeye ait her belge `docs/`
+klasöründedir.
+
+> **Taslak (4 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
+> issue bitince doldurulacak.
 
 ## Ne yapıyor
 
@@ -16,17 +21,177 @@ durumdur. Modül, UEFI önyükleme zincirini (shim, GRUB, çekirdek) ve
 Secure Boot, MOK, SBAT durumunu inceleyip sonucu Türkçe, anlaşılır bir
 özet olarak pardus-about içinde gösterir. Sisteme hiçbir şey yazmaz.
 
-- Hedef sürüm: Pardus 25.2 (Debian 13 tabanlı)
-- Dil ve araçlar: Python 3, GTK3 (PyGObject), polkit
-- Ek paket bağımlılığı yok: `mokutil` ve `sbverify` gerekmez
+Her bulgu için kullanıcıya tek ve geri alınabilir bir adım önerilir;
+örneğin imzasız bir GRUB varken "Secure Boot'u açmayın", açıldıysa
+"BIOS'tan kapatın".
+
+## Hedef sürüm ve sistem gereksinimleri
+
+| | |
+|---|---|
+| Dağıtım | Pardus 25.2 (Debian 13 tabanlı) |
+| Mimari | amd64 (x86_64) |
+| Firmware | UEFI. Legacy BIOS ile açılmış sistemde modül yalnızca "bu kipte Secure Boot kullanılamaz" bilgisini verir. |
+| Yetki | Temel kontrol için root gerekmez. EFI bölümünü incelemek için yönetici parolası istenir (`pkexec`). |
+| Python | Python 3; Pardus 25.2'deki 3.13.5 ve CI'daki 3.13 ile denendi |
+
+Doğrulama Pardus 25.2 XFCE kurulumunda yapıldı; sınırları için
+[bilinen-kisitlar.md](bilinen-kisitlar.md).
+
+## Gerekli yazılım ve kütüphaneler
+
+- **Modülün kendisi** (`src/util/boothealth/`) ve **testler** yalnızca
+  Python standart kütüphanesini kullanır. `mokutil`, `sbverify` ya da
+  başka bir ek paket gerekmez.
+- **Uygulama** pardus-about'un kendi bağımlılıklarını kullanır
+  (`debian/control`):
+
+  ```bash
+  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-glib-2.0 \
+      gir1.2-soup-2.4 gir1.2-gudev-1.0 python3-requests python3-cairosvg \
+      python3-cups lsb-release mesa-utils pciutils hwdata dconf-cli pkexec
+  ```
+
+- **İsteğe bağlı:** `lief` Python kütüphanesi. Yalnızca Authenticode
+  özetini bağımsız bir kütüphaneyle karşılaştıran testte kullanılır;
+  kurulu değilse o test atlanır.
+
+## Kurulum
+
+### Kaynak koddan
+
+```bash
+git clone https://github.com/afeyza/pardus-about.git ~/pardus-about
+cd ~/pardus-about
+git switch onyukleme-sagligi
+```
+
+Kaynak koddan çalıştırırken polkit eylemi kurulu olmadığı için EFI
+bölümü incelemesinde genel yönetici parolası penceresi açılır; işlev
+aynıdır.
+
+`[BEKLİYOR #25]` EFI bölümünü okuyan yardımcı araç
+(`src/BootHealthHelper.py`) birleşince bu adım tamamlanır; o zamana kadar
+`--esp` çalışmaz (`esp_error` boş olmaz).
+
+### `.deb` paketiyle
+
+`[BEKLİYOR #16]` Paket oluşturma ve temiz bir Pardus 25.2'ye kurulum
+adımları.
+
+## Çalıştırma komutları
+
+Uygulama (depo kökünden):
+
+```bash
+python3 src/Main.py
+```
+
+Modül, arayüz olmadan (`src/` klasöründen; çıktı JSON):
+
+```bash
+cd src
+python3 -m util.boothealth           # parolasız kontrol
+python3 -m util.boothealth --esp     # EFI bölümüyle (parola sorar)
+python3 -m util.boothealth --help
+```
+
+Testler (depo kökünden):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## Temel işlevlerin kullanımı
+
+### Uygulamada
+
+`[BEKLİYOR #10, #11]` "Önyükleme Sağlığı" sayfası: sayfanın açılması,
+sonucun okunması, "EFI bölümünü incele" düğmesi ve parola penceresi.
+
+### Sonucun anlamı
+
+Modül her sorunu bir **bulgu** olarak bildirir. Her bulgunun bir seviyesi
+vardır:
+
+| Seviye | Anlamı |
+|---|---|
+| `ok` | Sorun yok |
+| `info` | Bilgi; ya bir işlem gerekmiyor ya da bir şey kontrol edilemedi |
+| `warning` | Uyarı; önerilen adım uygulanmalı |
+
+Okunamayan bir bilgi hiçbir zaman uyarı üretmez; "kontrol edilemedi"
+(`check_unavailable`) olarak bildirilir. Bulgu kimliklerinin tam listesi
+ve her biri için önerilen adım: [mimari.md](mimari.md), "Bulgu
+kimlikleri".
+
+### Komut satırı çıktısı
+
+`python3 -m util.boothealth` üç alan basar:
+
+- `state`: sistemden okunanlar (firmware, shim, çekirdek, paketler, EFI
+  bölümü). Okunamayan alanlar `null`'dır.
+- `result`: `overall` (en ciddi seviye) ve `findings` (bulgular).
+- `esp_error`: `--esp` ile parola penceresi kapatıldıysa `cancelled`,
+  yetki verilmediyse `denied`, başka bir sorunda `failed`. Bu durumlarda
+  zincir incelenmez ve `esp_not_checked` bulgusu çıkar.
+
+## Örnek test senaryosu
+
+### Varsayılan Pardus 25.2 kurulumu
+
+Test edilen Pardus 25.2 kurulumunda (Secure Boot kapalı) EFI bölümünde
+shim yok ve GRUB imzasız ([pardus-dogrulama.md](pardus-dogrulama.md)).
+
+```bash
+cd ~/pardus-about/src
+python3 -m util.boothealth --esp
+```
+
+Beklenen `result` (sanal makinede alınan gerçek çıktı):
+
+```json
+{
+ "live_session": false,
+ "overall": "warning",
+ "findings": [
+  { "id": "sb_off_grub_unsigned", "level": "warning", "evidence": "signature_absent" },
+  { "id": "sb_off_no_shim", "level": "info", "evidence": "state" }
+ ]
+}
+```
+
+Anlamı: GRUB imzasız ve beklenen yolda shim yok; Secure Boot açılırsa
+sistemin açılmaması beklenir. Önerilen adım: "Secure Boot'u açmayın."
+
+Parola penceresi kapatılırsa (`esp_error: "cancelled"`) yalnızca
+`esp_not_checked` bulgusu çıkar.
+
+### Test verisi kipi
+
+`[BEKLİYOR #8]` Her bulgu senaryosu için hazırlanmış sahte kök dizinlerle
+(`tests/fixtures/roots/`) modülün çalıştırılması ve beklenen sonuçlar.
+
+### Birim testleri
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Beklenen: bütün testler geçer (`OK`); `lief` kurulu değilse bir test
+atlanır (`skipped=1`).
+
+---
+
+# Ekip ve çalışma düzeni
 
 ## Ekip
 
 | Üye | Sorumluluk |
 |---|---|
-| Alime Feyza Şahin | Yetkisiz okuma kodu, PE ayrıştırıcı, kural motoru, birim testleri |
-| Sena Çoban | GTK arayüzü, yetki akışı, mesajlar ve çeviri, sistem raporu satırı, `.deb` paketi, pull request |
-| Kıvanç Taş | Yetkili yardımcı araç ve polkit, test ortamı, doğrulama ve karşılaştırma testleri |
+| Alime Feyza Şahin | Yetkisiz okuma kodu, PE ayrıştırıcı, kural motoru, birim testleri, entegrasyon |
+| Sena Çoban | GTK arayüzü, yetki akışı, mesajlar ve çeviri, sistem raporu satırı, `.deb` paketi, Pardus deposuna pull request (#17) |
+| Kıvanç Taş | Yetkili yardımcı araç ve polkit, test ortamı, doğrulama ve karşılaştırma testleri, teslim paketi |
 
 Kod incelemesi döngüseldir: Feyza'nın pull request'lerini Kıvanç,
 Kıvanç'ınkileri Sena, Sena'nınkileri Feyza inceler.
@@ -38,8 +203,9 @@ Kıvanç'ınkileri Sena, Sena'nınkileri Feyza inceler.
 - [Proje panosu](https://github.com/users/afeyza/projects/1): Todo /
   In Progress / Done
 
-Bir pull request bir issue'yu kapatıyorsa açıklamasına `Closes #N`
-yazılır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
+İş kendi dalında yapılır; dalın sahibi pull request açar ve açıklamasına
+`Closes #N` yazar; inceleyici onaylar; birleşince issue kendiliğinden
+kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 (örneğin `@ghkivanc #8'e başlayabilirsin`).
 
 ## Belgeler
@@ -50,26 +216,15 @@ yazılır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [mimari.md](mimari.md) | Dosya yapısı, bileşenler arası JSON şeması, mimari kararlar ve gerekçeleri |
 | [pardus-dogrulama.md](pardus-dogrulama.md) | Pardus 25.2 kurulumunda yapılan kontroller, komut çıktıları ve sonuçları (#7) |
 | [bilinen-kisitlar.md](bilinen-kisitlar.md) | Bilinen hatalar, eksikler ve kısıtlar; her birinin etkisi ve geçici çözümü (#27) |
+| `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
 
 ## Dallar
 
 | Dal | Amaç |
 |---|---|
 | `master` | Pardus'un özgün kodu; değiştirilmez |
-| `onyukleme-sagligi` | Ortak çalışma dalı; bitmiş ve incelenmiş kod burada toplanır |
+| `onyukleme-sagligi` | Ortak çalışma dalı; bitmiş kod burada toplanır |
 | kişisel dallar | Her iş kendi dalında yapılır ve pull request ile ortak dala birleştirilir |
-
-## Testleri çalıştırma
-
-Depo kökünden:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-Testler yalnızca standart kütüphaneyi kullanır ve Pardus kurulu olmayan
-bir makinede de çalışır. ISO'dan çıkarılan gerçek EFI dosyaları
-`tests/fixtures/efi/` altına konursa onlarla yapılan testler de çalışır.
 
 ## Kod kuralları
 
