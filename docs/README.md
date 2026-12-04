@@ -216,6 +216,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [mimari.md](mimari.md) | Dosya yapısı, bileşenler arası JSON şeması, mimari kararlar ve gerekçeleri |
 | [pardus-dogrulama.md](pardus-dogrulama.md) | Pardus 25.2 kurulumunda yapılan kontroller, komut çıktıları ve sonuçları (#7) |
 | [bilinen-kisitlar.md](bilinen-kisitlar.md) | Bilinen hatalar, eksikler ve kısıtlar; her birinin etkisi ve geçici çözümü (#27) |
+| [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
 
 ## Dallar
