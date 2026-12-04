@@ -92,6 +92,14 @@ Boot0004* pardus	HD(1,GPT,c7073303-9a5b-4d5f-9268-c33510fb6bbd,0x1000,0x8f000)/F
 ===== helper (as pardus)
 {"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}
 
+===== rules (as pardus): state = collect.py + helper esp, and esp null
+## with_esp overall=warning
+   warning sb_off_grub_unsigned 
+   info sb_off_no_shim 
+## esp_null overall=info
+   info esp_not_checked 
+## state {"esp": {"errors": [], "files": [{"path": "/boot/efi/EFI/pardus/shimx64.efi", "pe": null, "role": "shim", "status": "missing"}, {"path": "/boot/efi/EFI/pardus/grubx64.efi", "pe": {"authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "signature_count": 0, "signed": false, "vendor_cert_present": null}, "role": "grub", "status": "ok"}, {"path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "pe": null, "role": "fallback", "status": "missing"}], "path": "/boot/efi"}, "firmware": {"secure_boot": false, "setup_mode": false, "uefi": true}, "kernel": {"path": "/boot/vmlinuz-6.12.95+deb13-amd64", "pe": {"authenticode_sha256": "b2557b04fba1468dc80210639c0b48e28ab433da2eedaa820dec7b8da29559a1", "sbat": null, "signature_count": 1, "signed": true, "vendor_cert_present": null}, "status": "ok"}, "live_session": false, "packages": {"grub-efi-amd64-signed": false, "shim-signed": false}, "schema": 1, "shim": {"mok_hashes": null, "sbat_level": null, "validation_disabled": null}}
+
 ===== compare_tools efivars
 | Değer | modül | mokutil | Uyumlu |
 |---|---|---|---|
