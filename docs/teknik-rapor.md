@@ -47,10 +47,30 @@ Sorumlu: Sena
 
 Sorumlu: Kıvanç
 
-> Yazılacak: modülün kapsamı (salt okunur teşhis, sisteme yazmaz);
-> mevcut araçlarla (`mokutil`, `sbverify`, `fwupd` vb.) karşılaştırma ve
-> farkımız. Kaynak: öneri belgesindeki mevcut araçlar bölümü ve
-> `dogrulama` dalındaki araç karşılaştırması.
+Modül salt okunur bir teşhis aracıdır: EFI değişkenlerini, çekirdek
+dosyasını, paket veritabanını ve kullanıcı izin verirse EFI bölümündeki
+üç önyükleme dosyasını okur, sonucu Türkçe bulgulara çevirir. Sisteme
+hiçbir şey yazmaz, Secure Boot'u açıp kapatmaz, anahtar ya da özet
+kaydetmez; önerdiği adımları kullanıcı kendisi uygular (`docs/mimari.md`,
+karar 5). İmzanın varlığına bakar, kriptografik doğrulama yapmaz (karar
+2, `docs/bilinen-kisitlar.md`).
+
+Mevcut araçlar bu bilginin parçalarını verir, ama yorumlamaz:
+
+| Araç | Ne verir | Pardus 25.2'de (varsayılan kurulum, VM'de ölçüldü) | Modülün farkı |
+|---|---|---|---|
+| `mokutil --sb-state`, `--list-enrolled` | Secure Boot, Setup Mode, MOK listesi | Varsayılan olarak kurulu değil (kurulu sistemde de, canlı ISO'da da) | Aynı değişkenleri kendisi okur; ek paket gerekmez |
+| `sbverify --list` (sbsigntools) | Bir EFI dosyasındaki imzalar | Varsayılan olarak kurulu değil | Shim, GRUB ve çekirdeği birlikte inceler, sonucu Secure Boot durumuyla birleştirir |
+| `efibootmgr`, `bootctl` | Önyükleme girdileri, ham liste | `efibootmgr` kurulu, `bootctl` yok (`systemd-boot` paketi kurulu değil) | Girdiyi değil, girdinin gösterdiği dosyaları inceler |
+| `fwupdmgr security` | Platformun HSI güvenlik düzeyi | Varsayılan olarak kurulu değil; sanal makinede çalışmıyor | Önyükleme zincirine özgü; sanal makinede ve canlı USB'de de çalışır |
+| pardus-about sistem raporu | Önyükleme türü gibi ham veriler | Kurulu | Rapora `boot_health.json` eklenir (karar 3) |
+
+Modülün okuduğu değerler bu araçlarla karşılaştırıldı (7.3): EFI
+değişkenlerinde `mokutil` ile, EFI dosyalarında `sbverify`, `pesign` ve
+LIEF ile uyumsuzluk bulunmadı. Katkımız bu parçaları birleştirip "ne
+oluyor, ne yapmalısın, nasıl geri alırsın" sorularına tek bir sayfada
+Türkçe cevap vermek ve bunu Pardus'un kendi kurulumunda ölçülmüş
+durumlara (shim'siz, imzasız GRUB'lu zincir) göre yapmaktır.
 
 ## 4. Teknik yaklaşım
 
@@ -118,8 +138,31 @@ kurulu gelmiyor: `sbsigntool` paketi Pardus deposunda var
 
 ### 4.2 Yetkili yardımcı araç ve polkit (Kıvanç)
 
-> Yazılacak: EFI bölümünün neden root gerektirdiği, `pkexec` ve polkit
-> eylemi, yardımcı aracın parametre almaması ve diske yazmaması.
+EFI değişkenleri, çekirdek ve paket bilgisi normal kullanıcıyla
+okunabilir; EFI bölümündeki shim ve GRUB dosyaları her sistemde
+okunamaz. Debian kurucusu EFI bölümünü `umask=0077` ile bağlar ve normal
+kullanıcı `/boot/efi/EFI`'ye giremez. Pardus'un kendi kurucusu
+(`pardus-installer`) `fmask=0022` kullandığı için orada dosyalar herkese
+açık (`docs/dogrulama.md`, bulgu 7); modül iki durumda da aynı sonucu
+vermeli, bu yüzden EFI bölümü ayrı ve yetkili bir yardımcı araçla okunur.
+
+`src/BootHealthHelper.py` arayüzden `pkexec` ile, yeni bir polkit eylemi
+(`tr.org.pardus.pkexec.pardus-about.boot-health`, `auth_admin_keep`)
+altında çalışır. Uygulamadaki mevcut `Actions.py` eylemi parametre
+alıyor ve etkin oturumda parola sormuyor; bu yüzden ayrı bir dosya ve
+ayrı bir eylem tanımlandı (`docs/mimari.md`, karar 4). Yardımcı araç:
+
+- **Parametre almaz.** `sys.argv` okunmaz; okunan üç yol koda yazılıdır
+  (`EFI/pardus/shimx64.efi`, `EFI/pardus/grubx64.efi`,
+  `EFI/BOOT/BOOTX64.EFI`).
+- **Diske yazmaz.** Dosyalar yalnızca okunur, root olarak çalışan
+  Python'un `__pycache__` yazması kapatılır; testlerde gösterilir.
+- **EFI bölümü bağlı değilse dosyalara bakmaz** (`esp_not_mounted`),
+  çünkü boş bağlama noktasındaki eski dosyalar yanıltıcı olur.
+- **Normalde her zaman 0 ile çıkar.** Böylece 126 (pencere kapatıldı) ve
+  127 (yetki yok) yalnızca `pkexec`'ten gelir; beklenmedik bir hatada
+  Python'un 1 kodu `check.py`'de "başarısız" sayılır. Üç durumda da
+  `esp` boş kalır ve kullanıcı `esp_not_checked` görür.
 
 ### 4.3 Arayüz, yetki akışı ve mesajlar (Sena)
 
@@ -322,8 +365,41 @@ aktarmaz. Testler `unittest` ile yazıldı ve her PR'da CI'da çalışır.
 
 ### 6.2 Yardımcı araç, polkit ve teslim paketi (Kıvanç)
 
-> Yazılacak: `BootHealthHelper.py`, polkit eylemi, `scripts/teslim.py`;
-> sapmalar ve nedenleri.
+**Yardımcı araç ve polkit eylemi** (#6, PR #25). Yardımcı araç 75
+satırlık tek bir dosyadır; ayrıştırmayı `pe.py`'ye bırakır ve 4.2'deki
+kuralları uygular. Polkit eylemi `polkit/` altında, `meson.build` ile
+`/usr/share/polkit-1/actions/` altına kurulur; açıklaması Türkçe'dir.
+`tests/test_helper.py`'deki 30 test parametrelerin yok sayıldığını, diske
+hiçbir şey yazılmadığını, çıktının şemadaki `esp` alanına uyduğunu ve
+bağlı olmayan EFI bölümünü sınar.
+
+Yardımcı araç gerçek bir Pardus 25.2 XFCE oturumunda da denendi (7.3):
+parola penceresi Türkçe açılıyor, kapatılınca `pkexec` 126 dönüyor,
+doğru parolayla şemaya uyan JSON geliyor.
+
+Sapmalar:
+
+- **Yedek önyükleyici de okunuyor.** Öneride yalnızca shim ve GRUB
+  vardı; `EFI/BOOT/BOOTX64.EFI` eklendi. Pardus kurulumunda bu dosya yok
+  ve önyükleme girdisi silinirse sistem açılmıyor (`docs/dogrulama.md`,
+  bulgu 15); bilginin toplanması bu yüzden yararlı. Kurallar bu dosyaya
+  henüz bakmıyor.
+- **`auth_admin_keep` çağıran sürece bağlı.** Parola aynı süreçten
+  gelen ikinci çağrıda sorulmuyor, yeni bir süreçte yeniden soruluyor
+  (polkit davranışı, VM'de ölçüldü). Arayüz yardımcı aracı hep aynı
+  süreçten çağırdığı için kullanıcıya bir oturumda bir kez sorulur.
+
+**Teslim paketi** (#26). `scripts/teslim.py` Aşama 2 §3'teki zip
+yapısını (`source_code/`, `README.md`, `technical_report.pdf`,
+`VIDEO_LINK.txt`) tek komutla üretir. Kaynak kod `git archive` ile
+alındığı için yalnızca commit'lenmiş dosyalar girer; `.git`,
+`__pycache__` ve derleme çıktıları girmez. Zaman damgaları commit'ten
+alınır, aynı commit her zaman bayt bayt aynı zip'i verir. Taslak paket
+temiz bir Pardus 25.2 kapsayıcısında açıldı ve testler oradan geçti.
+Kullanılan üçüncü taraf bileşenler `docs/ucuncu_taraf.md`'de.
+
+> Yazılacak: son paketin üretildiği commit ve UZAK'a yükleme (#26, #20
+> bitince).
 
 ### 6.3 Arayüz, mesajlar, sistem raporu ve paket (Sena)
 
@@ -363,12 +439,83 @@ geçti. Son haliyle gerçek sistemdeki doğrulama 7.2'dedir.
 
 ### 7.2 Test ortamı ve gerçek sistem doğrulaması (Kıvanç)
 
-> Yazılacak: test ortamları ve yapılan doğrulamalar; sahte kök dizinler
-> (#8). Kaynak: `docs/pardus-dogrulama.md` ve `dogrulama` dalı.
+Modül dört tür ortamda denendi. Ayrıntılar, komutlar ve ham çıktılar
+`docs/pardus-dogrulama.md`, `docs/dogrulama.md` ve `tests/vm/`
+altındadır.
+
+| Ortam | Neyi sağladı |
+|---|---|
+| Pardus 25.2 kapsayıcısı (`pardus/yirmibes:2`) | Pardus depolarındaki paketler ve EFI dosyaları |
+| Pardus 25.2 XFCE ISO'su (MD5 doğrulandı) | Canlı ortamdaki shim, GRUB ve çekirdek |
+| Laboratuvar makinesi (gerçek UEFI, Debian 13) | Gerçek EFI değişkenleri ve `mokutil` karşılaştırması |
+| QEMU + OVMF sanal makineleri | Gerçek UEFI firmware'i: Secure Boot açık, kapalı, Setup Mode, Secure Boot desteksiz firmware ve Legacy BIOS |
+| Sanal makineye kurulu Pardus 25.2 | Pardus'un kendi kurucusuyla (`pardus-installer` 4.0.1) yapılan kurulum; iki farklı ana makinede iki bağımsız kurulum |
+
+Sanal makineler betiklerle yönetilir: Pardus'un kurucusu otomatik
+çalıştırılır, kurulu sistem açılır ve modül seri konsoldan normal
+kullanıcı ve root olarak çalıştırılır; kurulu diske hiçbir şey yazılmaz.
+
+Kurulu sistemde ölçülen başlıca durumlar (`docs/dogrulama.md`, bulgu 4–7
+ve 12–15):
+
+- EFI bölümünde yalnızca imzasız `EFI/pardus/grubx64.efi` var; shim ve
+  yedek önyükleyici yok, firmware girdisi doğrudan GRUB'u gösteriyor.
+- Bu GRUB bir paketten gelmiyor: kurulumda `grub-install` tarafından
+  üretiliyor (`/boot/grub/x86_64-efi/core.efi` ile aynı), çünkü Pardus'un
+  imzalı GRUB paketi boş. İki bağımsız kurulum bayt bayt aynı dosyayı
+  üretti.
+- Secure Boot açılınca kurulu sistem açılmıyor ("Access Denied"); ISO da
+  açılmıyor ("Security Violation").
+- EFI bölümü `fmask=0022` ile bağlanıyor; çekirdek dosyası herkese
+  okunabilir ve imzalı.
+
+**Sahte kök dizinler (#8).** Her bulgu kimliği için `tests/fixtures/roots/`
+altında bir dizin var (13 dizin). EFI değişkenleri laboratuvar
+makinesinden, paket kayıtları Pardus kapsayıcısından, `.sbat` bölümleri
+gerçek dosyalardan alındı; hangi değerin nereden geldiği her dizinin
+`README.md`'sinde yazılı. `collect.py` her dizinde `expected.json`'daki
+durumu üretiyor. Kurulu Pardus'u temsil eden `sb_off_grub_unsigned`
+dizini sanal makinedeki gerçek kurulumun durum nesnesiyle karşılaştırıldı;
+yalnızca sentetik dosyaların özetleri ve çekirdek sürümü farklı.
 
 ### 7.3 Karşılaştırma, yanlış alarm ve başarısızlık testleri (Kıvanç)
 
-> Yazılacak: #14'ün sonuçları.
+**Bağımsız araçlarla karşılaştırma.** Modülün okuduğu her değer başka
+bir araçla karşılaştırıldı (`tests/compare_tools.py`):
+
+| Karşılaştırma | Ortamlar | Sonuç |
+|---|---|---|
+| `pe.py` ↔ `sbverify` (imza sayısı), `pesign` ve LIEF (Authenticode özeti) | ISO'dan, Pardus ve Debian paketlerinden 12 gerçek dosya (shim, GRUB, MOK yöneticisi, çekirdek) | 12/12 uyumlu |
+| `efivars.py` ↔ `mokutil` (Secure Boot, Setup Mode, doğrulama, MOK, SBAT) | Laboratuvar makinesi; VM'de canlı ISO (Secure Boot kapalı, Setup Mode, desteksiz firmware, Legacy) ve kurulu sistem | Tüm ortamlarda 0 uyumsuzluk |
+| `fwupdmgr security` | Kurulu sistemin geçici kopyası | Ölçülemedi: `fwupd` Pardus'ta kurulu gelmiyor, kurulunca sanal makinede "HSI unavailable" diyor |
+
+**Başarısızlık senaryoları.** Yetki reddi, kapatılan parola penceresi
+(`pkexec` 126), okunamayan ve kısa EFI değişkenleri, bozuk MOK listesi,
+bağlı olmayan EFI bölümü ve beş farklı biçimde bozulmuş EFI dosyası
+denendi. Modül hiçbirinde çökmedi ve hiçbirinde uyarı üretmedi; okuyamadığı
+değeri `null` (bilinmiyor) bıraktı. Bozuk dosyalarda `pe.py`,
+`sbverify`'dan daha katı davranıyor: bozuk dosyaya "imzasız" demiyor.
+Bilinen sınır: imza bloğu bozulmuş bir dosya hâlâ "imzalı" sayılıyor,
+çünkü imza kriptografik olarak doğrulanmıyor (karar 2).
+
+**Yanlış alarm.** Kural motoru yazılmadan önce dokuz olası yanlış ya da
+eksik alarm belirlenmişti. Kural motoru gerçek kurulu sistemin ve canlı
+ISO'nun durumlarıyla, bozuk durumlar da gerçek durumun tek bir alanı
+değiştirilerek denendi:
+
+- Kurulu Pardus'ta sonuç beklendiği gibi: GRUB imzasız uyarısı ve "zincirde
+  shim yok" bilgisi; normal kullanıcı ve root aynı sonucu alıyor.
+- Dokuz maddeden beşi kural motorunda giderilmiş durumda (ör. Pardus'ta
+  shim olmaması artık "kontrol yapılamadı" değil, ayrı bir bilgi).
+- İki madde sürüyor ve ayrı issue'larda ele alınıyor (`[issue
+  numaraları eklenecek]`): EFI bölümündeki GRUB bozuk ya da yoksa uyarı
+  verilmiyor; canlı oturumda kullanıcıdan boşuna parola isteniyor.
+
+**Test ortamıyla ilgili bir not.** Ubuntu'nun "Secure Boot desteksiz"
+OVMF dosyası aslında Secure Boot destekli derlenmiş; bu dosyayla yapılan
+deneme fark edilmeden Setup Mode denemesine dönüşüyordu. Pardus'un da
+kullandığı Debian OVMF'si ile tekrarlandı. Modül bu durumu doğru
+bildirmişti (`mokutil` ile aynı).
 
 ### 7.4 Kullanılabilirlik değerlendirmesi (Kıvanç)
 
@@ -440,7 +587,26 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 
 Sorumlu: Kıvanç (herkes kendi kullandığı kaynağı ekler)
 
-> Yazılacak: UEFI, shim, SBAT, polkit belgeleri ve diğer kaynaklar.
+- UEFI Forum, *UEFI Specification 2.10*: Secure Boot, `SecureBoot`,
+  `SetupMode` değişkenleri. https://uefi.org/specifications
+- Microsoft, *PE Format* ve *Windows Authenticode Portable Executable
+  Signature Format*: PE yapısı, sertifika tablosu, Authenticode özeti.
+  https://learn.microsoft.com/en-us/windows/win32/debug/pe-format
+- shim ve SBAT belgesi (`SBAT.md`): MOK, `MokSBStateRT`, SBAT iptal
+  mekanizması. https://github.com/rhboot/shim
+- Linux çekirdeği, *efivarfs* belgesi: EFI değişkenlerinin dosya biçimi.
+  https://docs.kernel.org/filesystems/efivarfs.html
+- polkit ve `pkexec(1)` belgeleri: eylem tanımları, `auth_admin_keep`,
+  çıkış kodları. https://www.freedesktop.org/software/polkit/docs/latest/
+- Debian `grub2` paketi, `debian/patches/install-signed.patch`:
+  `grub-install`'ın imzalı GRUB'u ne zaman kullandığı.
+  https://salsa.debian.org/grub-team/grub
+- `mokutil`, `sbsigntools` (`sbverify`), `pesign`, LIEF, `fwupd`:
+  karşılaştırmada kullanılan araçlar.
+- TianoCore EDK II (OVMF) ve QEMU: test sanal makineleri.
+  https://github.com/tianocore/edk2, https://www.qemu.org/docs/master/
+- Pardus 25.2 XFCE ISO'su ve Pardus depoları.
+  https://indir.pardus.org.tr/ISO/Pardus25/
 
 ### 10.2 Yapay zeka kullanımı
 
