@@ -437,11 +437,18 @@ aktarmaz. Testler `unittest` ile yazıldı ve her PR'da CI'da çalışır.
   (karar 3). Dosya komut satırı çıktısıyla aynı biçimdedir
   (`state`, `result`, `esp_error`). Modülde bir hata olursa rapor yine
   üretilir ve hata dosyaya yazılır.
-- **`.deb` paketi.** `[#16 SONRASI DOLDURULACAK]` Modül, sayfa ve
-  yardımcı araç `src/` altında olduğu için mevcut
-  `install_subdir('src', ...)` kuralıyla pakete giriyor; polkit eylemi
-  #25'te `polkit/meson.build`'e eklendi; yeni bir paket bağımlılığı yok.
-  Temiz Pardus 25.2'ye kurulum sonucu buraya yazılacak.
+- **`.deb` paketi (#16).** Modül, sayfa ve yardımcı araç `src/` altında
+  olduğu için mevcut `install_subdir('src', ...)` kuralıyla pakete
+  giriyor; polkit eylemi #25'te `polkit/meson.build`'e eklendi; yeni bir
+  paket bağımlılığı yok. Tek değişiklik `debian/changelog`'daki
+  `1.2.7+onyukleme1` sürümü. Paket 5 Aralık'ta yeni kurulmuş bir Pardus
+  25.2 sanal makinesinde `dpkg-buildpackage -us -uc -b` ile derlendi ve
+  ISO'daki `pardus-about 1.2.4`'ün üzerine kuruldu. Menüden açılan
+  uygulamada sekme ve bütün metinler Türkçe; parola penceresi yardımcı
+  aracın kendi polkit eylemini gösteriyor ("EFI bölümündeki önyükleme
+  dosyalarını okumak için yetkilendirme gerekiyor"); "Sistem Raporu
+  Çıkart..." ile üretilen arşivde `boot_health.json` bulunuyor ve EFI
+  bölümü ikinci parola sorulmadan okunmuş.
 
 #### 6.3.3 Öneriden sapmalar ve nedenleri
 
@@ -460,8 +467,15 @@ aktarmaz. Testler `unittest` ile yazıldı ve her PR'da CI'da çalışır.
 |---|---|---|
 | EFI bölümü bağlı değilken (`esp_not_mounted`) sayfa yine "EFI bölümü incelendi" diyordu | sahte GTK ile sayfanın senaryolarla çalıştırılması | Hata varsa düğmenin yanında "EFI bölümü /boot/efi konumuna bağlı olmadığı için dosyaları okunamadı" yazıyor |
 
-`[SENA DOLDURACAK]` Sanal makinede arayüzle yapılan denemede bulunan
-hatalar.
+5 Aralık'ta yeni kurulmuş bir Pardus 25.2 XFCE sanal makinesinde
+(VirtualBox, EFI) sayfa hem kaynak koddan hem kurulu paketten denendi;
+yeni bir hata bulunmadı. Sonuç `docs/pardus-dogrulama.md`'deki kurulumla
+aynı çıktı (GRUB imzasız, beklenen yolda shim yok); bu makinede ayrıca
+`setup_mode` bulgusu üretildi, çünkü VirtualBox Secure Boot anahtarlarını
+kaydetmemişti. Bu, `setup_mode` kuralının gerçek bir sistemde ilk kez
+tetiklenmesidir. 800×600 gibi küçük ekranlarda pardus-about penceresi
+büyütülmeden ekrana sığmıyor; bu uygulamanın genel boyutundan
+kaynaklanıyor, pencere büyütülünce sayfa düzgün görünüyor.
 
 ## 7. Test ve değerlendirme
 

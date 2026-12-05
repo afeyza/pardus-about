@@ -76,7 +76,7 @@ aynıdır.
 
 ### `.deb` paketiyle
 
-`[#16 TEMİZ SİSTEMDE DENENİNCE KESİNLEŞECEK]`
+Bu adımlar 5 Aralık 2026'da yeni kurulmuş bir Pardus 25.2'de denendi.
 
 Paket, depo kökünde Debian araçlarıyla oluşturulur:
 
