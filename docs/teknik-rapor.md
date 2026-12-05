@@ -380,8 +380,9 @@ Sorumlu: Sena
 
 > Yazılacak: görev dağılımı, iş takibi (issue'lar, pano), dal ve PR
 > düzeni, döngüsel kod incelemesi ve uygulamada nasıl işlediği (süre
-> nedeniyle incelemesiz birleştirilen PR'lar dahil), dönem içindeki görev
-> değişiklikleri. Kaynak: `docs/README.md`, issue ve PR geçmişi.
+> nedeniyle incelemesiz birleştirilen PR'lar dahil; 5 Aralık'ta döngüsel
+> sıranın kaldırılıp "müsait olan üye inceler" kuralına geçilmesi),
+> dönem içindeki görev değişiklikleri. Kaynak: `docs/README.md`, issue ve PR geçmişi.
 
 ## 9. Sonuç ve kısıtlar
 
