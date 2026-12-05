@@ -18,6 +18,46 @@ kaynağıdır.
 - Kurulumdan hemen sonra VirtualBox'ta `temiz-kurulum` adlı anlık
   görüntü alındı. Deneyler bu görüntüye geri dönülerek tekrarlanabilir.
 
+### Kurulum yöntemi
+
+ISO'nun açılış menüsündeki "Grafik Arayüz ile Kur" seçeneği Debian
+kurucusunu (debian-installer) çalıştırır; canlı masaüstündeki
+`pardus-installer` kullanılmadı. Bu, 5 Aralık'ta kurulu sistemde
+doğrulandı:
+
+```
+$ ls /var/log/installer
+15fix-locale.log  cdebconf  firmware-summary  hardware-summary  lsb-release  ...
+
+$ grep efi /etc/fstab
+# /boot/efi was on /dev/sda1 during installation
+UUID=0B92-D22F  /boot/efi       vfat    umask=0077      0       1
+
+$ grep -h -A2 "install shim-signed" /var/log/apt/history.log
+Start-Date: 2026-11-28  21:47:32
+Commandline: apt-get ... -q -y install shim-signed
+Install: mokutil:amd64 (0.7.2-1, automatic), ... shim-signed:amd64 (1.51~1+deb13u1+16.1-2~deb13u1), ...
+
+$ sudo debconf-show grub-efi-amd64 | grep -i removable
+* grub2/force_efi_extra_removable: true
+```
+
+`/var/log/installer` ve `fstab`'daki açıklama satırı Debian kurucusuna
+özgüdür. Kurucu kurulumun sonunda `shim-signed`'ı kurmuş; `mokutil` onun
+bağımlılığı olarak gelmiş, sonradan elle kurulmamış.
+
+Kıvanç'ın `pardus-installer` ile yaptığı iki kurulumla (#35,
+`docs/dogrulama.md`) karşılaştırıldığında bazı ayrıntılar kurucuya göre
+değişiyor, sonucun özü değişmiyor:
+
+| | Bu kurulum (Debian kurucusu) | `pardus-installer` kurulumları (#35) |
+|---|---|---|
+| EFI bölümü izinleri | `umask=0077`, yalnızca root okur | `fmask=0022`, herkes okur |
+| `shim-signed` ve `mokutil` | kurulu | kurulu değil |
+| `EFI/BOOT/BOOTX64.EFI` | var, GRUB'un kopyası (`force_efi_extra_removable`) | yok |
+| EFI bölümünde shim | yok | yok |
+| `EFI/pardus/grubx64.efi` | imzasız | imzasız |
+
 ## Komutlar ve çıktılar
 
 ### Kurulu sistem, çekirdek
@@ -154,10 +194,12 @@ sistem `guncel` adlı anlık görüntüye kaydedildi.
 
 ## Sonuçlar
 
-**Genelleme sınırı.** Aşağıdakiler tek bir sanal makinede, XFCE
-ISO'suyla ve yükleyicinin varsayılan seçenekleriyle ("Grafik Arayüz ile
-Kur", yardımcı ile bölümleme) yapılan bir kurulumda gözlendi. GNOME
-sürümü, başka kurulum seçenekleri ve gerçek donanım denenmedi. Sonuç 3'teki
+**Genelleme sınırı.** Aşağıdakiler bu belgedeki sanal makinede, XFCE
+ISO'suyla ve Debian kurucusunun ("Grafik Arayüz ile Kur", yardımcı ile
+bölümleme) yaptığı kurulumda gözlendi. `pardus-installer` ile yapılan
+kurulumlarda (#35) Sonuç 1–3'ün özü aynı çıktı: shim yok, GRUB imzasız;
+farklar "Kurulum yöntemi" tablosunda. GNOME sürümü ve gerçek donanım
+denenmedi. Sonuç 3'teki
 nedenin depo düzeyinde olması aynı depoyu kullanan başka kurulumlarda da
 aynı durumu düşündürüyor, ama bu sınanmadı. Raporda "Pardus 25.2'de"
 değil, "test edilen Pardus 25.2 kurulumunda" denmeli.
@@ -165,9 +207,11 @@ değil, "test edilen Pardus 25.2 kurulumunda" denmeli.
 1. **Test edilen kurulumda Secure Boot zinciri imzalı bileşenlerle
    kurulmamış.** Firmware doğrudan
    `\EFI\pardus\grubx64.efi` dosyasını açıyor. ESP'de shim yok; yedek
-   açılış dosyası `EFI/BOOT/BOOTX64.EFI` de aynı GRUB'un kopyası.
-   `shim-signed` paketi kurulu, ama dosyası yalnızca `/usr/lib/shim/`
-   altında duruyor; ESP'ye kopyalanmamış.
+   açılış dosyası `EFI/BOOT/BOOTX64.EFI` de aynı GRUB'un kopyası (bu
+   dosya Debian kurucusunun bir seçeneğinden geliyor, `pardus-installer`
+   kurulumlarında yok). `shim-signed` paketi kurucu tarafından kurulmuş,
+   ama dosyası yalnızca `/usr/lib/shim/` altında duruyor; ESP'ye
+   kopyalanmamış.
 2. **GRUB imzasız ve makinede derlenmiş.** ESP'deki `grubx64.efi`
    147 KB; ISO'daki imzasız GRUB 2,3 MB'tı. `grub-efi-amd64-signed`
    kurulu olmadığı için `grub-install` imzasız bir GRUB üretmiş ve shim'i

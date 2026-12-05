@@ -104,10 +104,13 @@ bulgu iki ilkeye uyar: kullanıcıya **tek ve geri alınabilir** bir adım
 iddiayı sınırlar.
 
 **Neden mevcut araçlar kullanılmadı.** `mokutil` ve `sbverify` aynı
-bilgilerin bir kısmını verir. Test edilen Pardus 25.2 kurulumunda
-`mokutil` kurulu geliyor, ama dosyaların imzasını gösteren `sbverify`
-kurulu gelmiyor: `sbsigntool` paketi Pardus deposunda var
-(`0.9.4-3.2+deb13u1`), ama varsayılan kurulumda yok. Modül bu araçları
+bilgilerin bir kısmını verir, ama Pardus 25.2'de kurulu gelmeleri
+kuruluma bağlıdır. `mokutil`, Debian kurucusuyla yapılan test
+kurulumunda `shim-signed`'ın bağımlılığı olarak gelmiş, `pardus-installer`
+ile yapılan kurulumlarda yok (`docs/pardus-dogrulama.md`, "Kurulum
+yöntemi"). Dosyaların imzasını gösteren `sbverify` iki kurulumda da yok:
+`sbsigntool` paketi Pardus deposunda var (`0.9.4-3.2+deb13u1`), ama
+kurulu gelmiyor. Modül bu araçları
 çağırmak yerine kendi ayrıştırıcısını kullanır, çünkü:
 
 - ek paket bağımlılığı gerekmez;
@@ -415,7 +418,8 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 | Modül yalnızca teşhis eder, zinciri düzeltmez | Debian'ın imzalı GRUB'u önerilmez (Pardus'un GRUB'unu değiştirir, ilk güncellemede geri döner) |
 | shim çalışmadıysa MOK ve SBAT kontrolleri yapılamaz | Bu alanlar "bilinmiyor" olur |
 | EFI bölümünü incelemek parola ister | Parola verilmezse sonuç kısmidir |
-| Yalnızca tek bir Pardus 25.2 ortamında denendi; Secure Boot açık senaryosu gerçek sistemde denenmedi | Sonuçlar test edilen kuruluma göre ifade edildi |
+| Yalnızca sanal makinelerde ve iki kurulum yönteminde denendi; Secure Boot açık senaryosu gerçek sistemde denenmedi | Sonuçlar test edilen kurulumlara göre ifade edildi |
+| Bilinen hata: EFI bölümündeki GRUB bozuksa yalnızca bilgi düzeyinde "kontrol edilemedi" çıkar | Bozuk önyükleyici uyarı olarak gösterilmez |
 
 ### 9.3 İsteğe bağlı işlevlerin akıbeti
 
