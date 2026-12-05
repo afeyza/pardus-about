@@ -1,3 +1,9 @@
+pardus-about (1.2.7+onyukleme1) UNRELEASED; urgency=medium
+
+  * Önyükleme Sağlığı modülü (BİL461)
+
+ -- Sena Çoban <98312431+SenaCoban@users.noreply.github.com>  Sat, 05 Dec 2026 19:08:37 +0300
+
 pardus-about (1.2.7) yirmibes; urgency=medium
 
   * fix: toctou attack
