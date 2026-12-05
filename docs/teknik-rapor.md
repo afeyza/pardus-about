@@ -448,7 +448,14 @@ Her üye kendi beyanını kendisi yazar.
 
 #### Alime Feyza Şahin
 
-> Yazılacak.
+Sorumlu olduğum işlerde (teşhis modülü, birim testleri, belgeler) ve
+rapordaki bölümlerimde (4.1, 5, 6.1, 7.1, 9) Anthropic'in Claude modelini
+kullandım. Kodun, testlerin, belgelerin, rapor taslaklarının, PR
+açıklamalarının ve inceleme yorumlarının ilk sürümlerini Claude yazdı.
+Tasarım kararlarını ben verdim. Kodu ikinci bir görüş için OpenAI'ın
+ChatGPT modeline de incelettim; hangi yorumların uygulanacağına ben karar
+verdim. Pardus sanal makinesindeki bütün ölçümleri ben yaptım. Teslim
+edilen kodun ve metinlerin sorumluluğu bana aittir.
 
 #### Sena Çoban
 
