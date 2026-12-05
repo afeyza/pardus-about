@@ -563,8 +563,10 @@ kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
 **Takvim ve görev değişiklikleri.**
 
 - Öneride arayüz prototipi 4. haftaya (9–15 Kasım) planlanmıştı.
-  `[SENA DOLDURACAK: gecikmenin nedeni, bir-iki cümle.]` Arayüz, mesajlar
-  ve sistem raporu çıktısı 5 Aralık'ta tamamlandı; bu yüzden
+  Diğer derslerin ara sınav ve ödev yükü nedeniyle arayüz çalışmasına geç
+  başlandı. Teşhis modülü arayüzden bağımsız tasarlandığı için bu gecikme
+  modülün ilerleyişini durdurmadı, ama arayüze bağlı işleri sona itti.
+  Arayüz, mesajlar ve sistem raporu çıktısı 5 Aralık'ta tamamlandı; bu yüzden
   kullanılabilirlik testi (#15) ve paket denemesi (#16) son iki güne
   sıkıştı.
 - Teşhis modülünün arayüzden bağımsız uçtan uca çalışması (#12) arayüzü
@@ -573,8 +575,12 @@ kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
   doğrulaması arayüz olmadan yapılabildi.
 - 3 Aralık'ta grup kararıyla üç isteğe bağlı işlev (#21, #22, #23) süre
   nedeniyle kapsamdan çıkarıldı (9.3).
-- `[SENA DOLDURACAK: varsa diğer görev değişiklikleri ve iletişim
-  kanalı (ör. haftalık toplantı, mesajlaşma grubu).]`
+
+**İletişim.** Günlük haberleşme ve hızlı sorular için bir WhatsApp grubu
+kullanıldı. İşle ilgili tartışmalar ve kod incelemeleri GitHub'da, ilgili
+issue ya da PR'ın yorumlarında yapıldı; böylece her kararın gerekçesi işle
+birlikte kayıt altında kaldı. Önemli kararlar ayrıca `docs/mimari.md`'ye
+tarihiyle işlendi.
 
 ## 9. Sonuç ve kısıtlar
 
@@ -644,7 +650,32 @@ Her üye kendi beyanını kendisi yazar.
 
 #### Sena Çoban
 
-> Yazılacak.
+Sorumlu olduğum işlerde (arayüz, yetki akışı, mesajlar ve çeviri, sistem
+raporu çıktısı, `.deb` paketi) ve rapordaki bölümlerimde Anthropic'in
+Claude modelini kullandım. Claude'a projenin belgelerini (öneri,
+`docs/mimari.md`, `docs/pardus-dogrulama.md`, `docs/bilinen-kisitlar.md`,
+bu raporun taslağı) ve görev listesini verdim. Claude depodaki kodu
+inceleyerek şunların ilk sürümünü yazdı:
+
+- `messages.py`, `BootHealthPage.py`, `report.py`, `MainWindow.py`'deki
+  bağlantı ve ilgili testler (`test_messages.py`, `test_report.py`);
+- `po/tr.po`'ya eklenen Türkçe çeviriler;
+- bu raporun 2, 4.3, 6.3 ve 8. bölümlerinin taslağı ve README'deki
+  kullanım ve paket adımları;
+- PR açıklamaları ve #25 için inceleme yorumunun taslağı.
+
+Claude'un çalıştığı ortamda GTK ve paket derleme araçları yoktu; bu yüzden
+arayüzü ve paketi gerçek sistemde ben denedim. Pardus 25.2 sanal
+makinesini kurdum, yamaları uygulayıp testleri çalıştırdım, sayfayı kaynak
+koddan ve kurulu paketten açtım, parola akışını ve sonuçları kontrol
+ettim, `.deb` paketini derleyip kurdum ve sistem raporundaki
+`boot_health.json` dosyasını doğruladım. Sanal makinede ilk kurulumun EFI
+yerine BIOS kipinde yapıldığını, pencerenin küçük ekrana sığmadığını ve
+çeviri betiğinin `N_()` işaretini toplamadığını bu süreçte birlikte
+fark edip düzelttik. PR'ları kendi hesabımdan açtım; #25'i sanal
+makinede çalıştığını gördükten sonra onayladım. Gecikme nedeni ve
+iletişim kanalı gibi bilgileri ben verdim. Teslim edilen metinlerin ve
+kodun sorumluluğu bana aittir.
 
 #### Kıvanç Taş
 
