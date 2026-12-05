@@ -37,11 +37,40 @@ Depo: https://github.com/afeyza/pardus-about (dal: `onyukleme-sagligi`)
 
 Sorumlu: Sena
 
-> Yazılacak: Secure Boot açıkken sistemin açılmaması ("Security
-> Violation") ve kullanıcının bunu yorumlayamaması; modülün amacı.
-> Kaynak: `docs/BIL461_Proje_Onerisi.pdf`, problem bölümü. Test edilen
-> Pardus 25.2 kurulumundaki bulgu (`docs/pardus-dogrulama.md`, Sonuçlar)
-> problemin gerçek bir örneği olarak anılabilir.
+**Problem.** UEFI Secure Boot'ta açılış bir zincir hâlinde ilerler:
+firmware shim'i, shim GRUB'u, GRUB da çekirdeği yüklemeden önce imzasını
+denetler. Zincirdeki bir halka imzasızsa ya da imzası iptal edilmişse
+(SBAT), sistem açılmaz. Kullanıcı ekranda yalnızca "Security Violation"
+gibi kısa bir hata ya da MOK yönetim ekranı görür. Hatanın hangi
+dosyadan kaynaklandığını ve ne yapılması gerektiğini söyleyen yerel bir
+araç yoktur. `mokutil`, `sbverify`, `efibootmgr` gibi araçlar bilginin
+parçalarını verir, ama çıktıları teknik ve dağınıktır; bazıları Pardus'ta
+varsayılan olarak kurulu da gelmez (bkz. 3. bölüm).
+
+**Gerçek örnekler.** Proje önerisi yazılırken Secure Boot açık bir
+bilgisayarda Pardus 25.2 canlı USB'si açılmadı. shim yüklendi, sonraki
+aşama reddedildi ve MOK yönetim ekranı çıktı. ISO'daki `grubx64.efi`
+dosyasında imza tablosu yoktu (`docs/BIL461_Proje_Onerisi.pdf`, 2.
+bölüm). Dönem içinde aynı durum kurulu bir sistemde de görüldü. Test
+edilen Pardus 25.2 kurulumunda EFI bölümünde shim yok ve GRUB imzasız;
+nedeni Pardus deposundaki boş `grub-efi-amd64-signed` paketi. Bu
+kurulumda Secure Boot açılırsa sistemin açılmaması beklenir, ama ne
+kurulum sırasında ne de kurulu sistemde bunu bildiren bir uyarı var
+(`docs/pardus-dogrulama.md`, "Sonuçlar").
+
+**Amaç.** pardus-about'a, önyükleme zincirini inceleyip sonucu Türkçe ve
+anlaşılır bir özet olarak gösteren, sisteme hiçbir şey yazmayan bir
+"Önyükleme Sağlığı" modülü eklemek. Modül her sorunu bir bulgu olarak
+bildirir ve her bulgu için tek, geri alınabilir bir adım önerir; örneğin
+imzasız bir GRUB varken "Secure Boot'u açmayın", açıldıysa "BIOS'tan
+kapatın". Temel kontrol parola istemez; EFI bölümünü incelemek için
+yönetici parolası yalnızca kullanıcı isterse sorulur.
+
+**Hedef kullanıcı ve sınır.** Tipik kullanıcı, Pardus'u Secure Boot
+kapalıyken kurmuş ve örneğin Windows ile çift önyükleme için Secure
+Boot'u açmayı düşünen kişidir. Modül bu kişiye Secure Boot'u açmadan
+önce sistemin açılıp açılmayacağını söyler. Pardus'u hiç açamayan
+kullanıcı uygulamayı çalıştıramaz; bu sınırlılık öneride de belirtildi.
 
 ## 3. Kapsam ve katkı, mevcut çözümlerden farkı
 
@@ -123,8 +152,47 @@ kurulu gelmiyor: `sbsigntool` paketi Pardus deposunda var
 
 ### 4.3 Arayüz, yetki akışı ve mesajlar (Sena)
 
-> Yazılacak: GTK sayfası, yetki isteme akışı, bulgu kimliklerinden Türkçe
-> metne çeviri (`messages.py`, `po/tr.po`).
+**Sayfa.** "Önyükleme Sağlığı", pardus-about ana penceresindeki
+`GtkStack`'e ikinci sayfa olarak eklendi. Başlık çubuğundaki bir
+`GtkStackSwitcher` iki sayfa arasında geçişi sağlar ("Pardus Hakkında" ve
+"Önyükleme Sağlığı"). Sayfanın üstünde genel durum (simge ve başlık),
+ortada bulgu listesi, altta "EFI bölümünü de incele" düğmesi bulunur.
+Her bulgu satırında seviye simgesi, ne bulunduğu, neden önemli olduğu,
+önerilen adım ve varsa geri alma adımı yer alır. "Teknik ayrıntılar"
+bölümü, komut satırının verdiği JSON'un aynısını seçilebilir metin olarak
+gösterir.
+
+**Yetki isteme akışı.** Sayfa modülü `check.py`'deki adımlarla kullanır
+(karar 6, Şema 2):
+
+1. Sayfa ilk açıldığında `collect_state()` ve `evaluate()` arka plan
+   iş parçacığında çalışır ve sonuç parola sorulmadan gösterilir. Bu
+   sonuçta `esp_not_checked` bulgusu vardır ve kullanıcıya düğmeyi
+   gösterir.
+2. Kullanıcı düğmeye basınca `read_esp()` yine arka plan iş
+   parçacığında (`Gio.Task`) çalışır; `pkexec` parola penceresini açar
+   ve arayüz bu sırada donmaz.
+3. Parola girilirse aynı durum nesnesine yalnızca `esp` eklenir ve
+   kurallar yeniden değerlendirilir; sistem baştan toplanmaz.
+4. Pencere kapatılır ya da yetki verilmezse kısmi sonuç ekranda kalır,
+   düğmenin yanında nedeni yazar ("Parola penceresi kapatıldığı için EFI
+   bölümü incelenmedi") ve kullanıcı yeniden deneyebilir.
+
+**Mesajlar ve çeviri.** Kural motoru metin üretmez; `messages.py` bulgu
+kimliğini dört parçalı bir metne çevirir: başlık, açıklama, önerilen tek
+adım ve geri alma. Metinler İngilizce yazıldı ve `_()` ile işaretlendi;
+depodaki `update-translations.sh` xgettext'i varsayılan anahtar
+sözcükleriyle çalıştırdığı için başka bir işaret kullanılmadı. Metinler
+gösterilirken uygulamanın gettext alanıyla (`pardus-about`) çevrilir;
+Türkçesi `po/tr.po`'dadır. Bu, depodaki diğer metinlerin izlediği
+yoldur. Metinler bulgunun kanıt türüne uyar: `signature_present` olan
+bir bulgu için "imza bulundu, doğrulanmadı" denir, "geçerli imza"
+denmez. İki bulgu ek alana göre değişir. `check_unavailable` için her
+konunun (`SecureBoot`, `grub_sbat` vb.) kendi başlığı ve açıklaması
+vardır. `shim_validation_disabled` için öneriyi kural motorunun seçtiği
+`variant` belirler; değer bilinmiyorsa temkinli öneri ("olduğu gibi
+bırakın") gösterilir. Canlı oturumda her bulgunun altına "Bu bir canlı
+oturum, kurulu sistem değil" notu eklenir.
 
 ## 5. Sistem mimarisi
 
@@ -327,8 +395,73 @@ aktarmaz. Testler `unittest` ile yazıldı ve her PR'da CI'da çalışır.
 
 ### 6.3 Arayüz, mesajlar, sistem raporu ve paket (Sena)
 
-> Yazılacak: Önyükleme Sağlığı sayfası, yetki akışı, `messages.py`,
-> `boot_health.json`, `.deb` paketi; sapmalar ve nedenleri.
+#### 6.3.1 Dosyalar
+
+| Dosya | Satır | Test | Görevi |
+|---|---|---|---|
+| `src/util/boothealth/messages.py` | 347 | 14 (`test_messages`) | bulgu kimliği → çevrilebilir metin |
+| `src/widget/BootHealthPage.py` | 287 | – | Önyükleme Sağlığı sayfası ve yetki akışı |
+| `src/util/boothealth/report.py` | 44 | 3 (`test_report`) | sistem raporuna `boot_health.json` |
+| `src/MainWindow.py` | +26 | – | sayfanın ana pencereye eklenmesi |
+| `src/util/SystemReportManager.py` | +21 | – | raporda `report.py`'nin çağrılması |
+| `po/tr.po` | +85 metin | (`test_messages`) | Türkçe çeviriler |
+
+`[PR'LAR BİRLEŞİNCE GÜNCELLENECEK]` Sayılar 5 Aralık 2026'daki
+`arayuz` ve `rapor-json` dallarına göredir.
+
+#### 6.3.2 Gerçekleştirim ayrıntıları
+
+- **Sayfa kodda kuruldu.** pardus-about'un arayüzü
+  `ui/MainWindow.glade` dosyasındadır. Önyükleme Sağlığı sayfası ise
+  ayrı bir Python sınıfı (`BootHealthPage`, bir `Gtk.Box`) olarak yazıldı
+  ve `MainWindow` tarafından yığına eklenir. Böylece mevcut Glade
+  dosyasına dokunulmadı ve sayfa tek bir dosyada incelenebilir hâle
+  geldi. Bileşen adları Pardus kurallarına uyar
+  (`ui_boot_health_esp_button` vb.).
+- **Kontrol sayfa ilk açılınca çalışır**, uygulama açılırken değil.
+  Önyükleme Sağlığı sayfasına hiç girmeyen kullanıcı için ek iş yapılmaz.
+- **İş parçacıkları.** Hem parolasız toplama hem `read_esp()`
+  pardus-about'taki diğer arka plan işleri gibi `Gio.Task` ile çalışır.
+  Modülde beklenmeyen bir hata olursa sayfa "Önyükleme zinciri kontrol
+  edilemedi" der; uygulama kapanmaz.
+- **Çeviri testleri.** `test_messages.py`, `messages.py` ve sayfa
+  dosyasındaki her işaretli metnin `po/tr.po`'da boş olmayan bir
+  çevirisi olduğunu, her bulgu kimliğinin ve her `check_unavailable`
+  konusunun metni olduğunu ve imza bulunan bulgularda "doğrulanmadı"
+  ifadesinin geçtiğini denetler. Böylece kural motoruna eklenen yeni bir
+  bulgu metinsiz kalırsa test başarısız olur.
+- **`boot_health.json`.** Sistem raporu zaten `pkexec` ile root olarak
+  üretiliyor. `SystemReportManager._generate_report()` sonunda
+  `report.write()` çağrılır; EFI bölümü yardımcı aracın
+  `collect_esp()` işleviyle doğrudan okunur, ikinci bir parola sorulmaz
+  (karar 3). Dosya komut satırı çıktısıyla aynı biçimdedir
+  (`state`, `result`, `esp_error`). Modülde bir hata olursa rapor yine
+  üretilir ve hata dosyaya yazılır.
+- **`.deb` paketi.** `[#16 SONRASI DOLDURULACAK]` Modül, sayfa ve
+  yardımcı araç `src/` altında olduğu için mevcut
+  `install_subdir('src', ...)` kuralıyla pakete giriyor; polkit eylemi
+  #25'te `polkit/meson.build`'e eklendi; yeni bir paket bağımlılığı yok.
+  Temiz Pardus 25.2'ye kurulum sonucu buraya yazılacak.
+
+#### 6.3.3 Öneriden sapmalar ve nedenleri
+
+| Sapma | Neden |
+|---|---|
+| Sayfa Glade yerine Python koduyla kuruldu | Mevcut Glade dosyasında çakışma çıkmasın ve sayfa tek dosyada incelensin. |
+| Önerideki "Sağlıklı / Uyarı / Bilgi" mesajları her bulgu için dört parçaya (başlık, açıklama, önerilen adım, geri alma) ayrıldı | Karar 5: her bulguya tek ve geri alınabilir bir adım. |
+| "Secure Boot açılabilir" mesajı "imza bulundu ama doğrulanmadı; açılış garanti edilemez" oldu | İmza yalnızca var/yok olarak kontrol ediliyor (karar 2). |
+| Kopyalanabilir pano çıktısı (isteğe bağlı, #22) yapılmadı | Süre; kapsamdan çıkarıldı. Yerine "Teknik ayrıntılar" bölümündeki JSON seçilip kopyalanabiliyor. |
+| Sistem raporu "satırı" ayrı bir `boot_health.json` dosyası oldu | Karar 3: arşivdeki diğer dosyaların biçimi değişmesin. |
+| Arayüz takvimde 4. haftadaydı, 5 Aralık'ta tamamlandı | Bkz. 8. bölüm. |
+
+#### 6.3.4 Gerçekleştirim sırasında bulunan ve düzeltilen hatalar
+
+| Hata | Nasıl bulundu | Düzeltme |
+|---|---|---|
+| EFI bölümü bağlı değilken (`esp_not_mounted`) sayfa yine "EFI bölümü incelendi" diyordu | sahte GTK ile sayfanın senaryolarla çalıştırılması | Hata varsa düğmenin yanında "EFI bölümü /boot/efi konumuna bağlı olmadığı için dosyaları okunamadı" yazıyor |
+
+`[SENA DOLDURACAK]` Sanal makinede arayüzle yapılan denemede bulunan
+hatalar.
 
 ## 7. Test ve değerlendirme
 
@@ -378,10 +511,56 @@ geçti. Son haliyle gerçek sistemdeki doğrulama 7.2'dedir.
 
 Sorumlu: Sena
 
-> Yazılacak: görev dağılımı, iş takibi (issue'lar, pano), dal ve PR
-> düzeni, döngüsel kod incelemesi ve uygulamada nasıl işlediği (süre
-> nedeniyle incelemesiz birleştirilen PR'lar dahil), dönem içindeki görev
-> değişiklikleri. Kaynak: `docs/README.md`, issue ve PR geçmişi.
+**Görev dağılımı.** İş bölümü öneride belirlendi ve dönem boyunca
+büyük ölçüde korundu:
+
+| Üye | Sorumluluk |
+|---|---|
+| Alime Feyza Şahin | yetkisiz okuma kodu, PE ayrıştırıcı, kural motoru, birim testleri, entegrasyon |
+| Sena Çoban | GTK arayüzü, yetki akışı, mesajlar ve çeviri, sistem raporu satırı, `.deb` paketi, Pardus deposuna PR |
+| Kıvanç Taş | yetkili yardımcı araç ve polkit, test ortamı, doğrulama ve karşılaştırma testleri, teslim paketi |
+
+JSON şeması, Pardus'a durum bildirimi (#19), rapor ve video (#20) ortak
+işlerdir.
+
+**İş takibi.** Her iş bir GitHub issue'su olarak açıldı; issue'da
+sorumlu, bağımlılık ve tamamlanma ölçütü yazılı. Durum bir proje
+panosunda (Todo / In Progress / Done) izlendi. Bağımlılıklar kritik yolu
+belirledi: arayüz sayfası (#10) bitmeden yetki akışı (#11), uçtan uca
+entegrasyon (#12), paket (#16) ve kullanılabilirlik testi (#15)
+başlayamıyordu.
+
+**Dal ve PR düzeni.** `master` Pardus'un özgün kodu olarak bırakıldı;
+bitmiş iş `onyukleme-sagligi` dalında toplandı. Her iş kendi dalında
+yapıldı ve açıklamasında `Closes #N` yazan bir pull request ile ortak
+dala birleştirildi. Her PR'da birim testleri ve PEP 8 denetimi GitHub
+Actions üzerinde çalıştı.
+
+**Döngüsel kod incelemesi.** Feyza'nın PR'larını Kıvanç, Kıvanç'ınkileri
+Sena, Sena'nınkileri Feyza inceledi. Uygulamada bu düzen her zaman
+işlemedi. Teşhis modülünün PR'larından dördü (#24 PE ayrıştırıcı, #28
+efivars, #29 collect, #30 kural motoru) son haftada süre nedeniyle
+incelemesiz birleştirildi; bunlara birleşmiş hâlleriyle göz atılıp sorun
+bulunursa yeni PR'la düzeltilmesi kararlaştırıldı. Kod incelemesinde
+bulunan sorunlar mimari belgeye numaralı kural olarak işlendi; örneğin
+kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
+(`docs/mimari.md`).
+
+**Takvim ve görev değişiklikleri.**
+
+- Öneride arayüz prototipi 4. haftaya (9–15 Kasım) planlanmıştı.
+  `[SENA DOLDURACAK: gecikmenin nedeni, bir-iki cümle.]` Arayüz, mesajlar
+  ve sistem raporu çıktısı 5 Aralık'ta tamamlandı; bu yüzden
+  kullanılabilirlik testi (#15) ve paket denemesi (#16) son iki güne
+  sıkıştı.
+- Teşhis modülünün arayüzden bağımsız uçtan uca çalışması (#12) arayüzü
+  beklemeden Feyza tarafından yapıldı; komut satırı girişi
+  (`python3 -m util.boothealth`) bu sayede eklendi ve gerçek Pardus
+  doğrulaması arayüz olmadan yapılabildi.
+- 3 Aralık'ta grup kararıyla üç isteğe bağlı işlev (#21, #22, #23) süre
+  nedeniyle kapsamdan çıkarıldı (9.3).
+- `[SENA DOLDURACAK: varsa diğer görev değişiklikleri ve iletişim
+  kanalı (ör. haftalık toplantı, mesajlaşma grubu).]`
 
 ## 9. Sonuç ve kısıtlar
 
