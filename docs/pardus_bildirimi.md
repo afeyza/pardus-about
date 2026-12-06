@@ -57,6 +57,16 @@ değerlendirmenizi rica ederiz.
 7. Aynı kurulumda `/boot/efi` `/etc/fstab`'a `vfat,rw defaults` olarak
    yazılıyor ve `fmask=0022,dmask=0022` ile bağlanıyor; EFI bölümü
    tüm kullanıcılara okunabilir (Debian kurucusu `umask=0077` kullanır).
+8. ISO'nun açılış menüsündeki "Grafik Arayüz ile Kur" seçeneğiyle (Debian
+   kurucusu) yapılan bir kurulumda da sonuç aynı: kurucu `shim-signed`
+   paketini kuruyor, ama shim EFI bölümüne kopyalanmıyor ve firmware
+   girdisi doğrudan imzasız `EFI/pardus/grubx64.efi`'yi gösteriyor.
+   Secure Boot açılıp anahtarlar kaydedildiğinde firmware diskteki
+   önyükleyiciyi "Access Denied" ile reddediyor ve sistem açılmıyor. Bu
+   kurulumda EFI bölümü `umask=0077` ile bağlanıyor ve
+   `grub2/force_efi_extra_removable` seçili olduğu için
+   `EFI/BOOT/BOOTX64.EFI` (GRUB'un kopyası) bulunuyor. Yani durum
+   kurulum yönteminden bağımsız.
 
 ### Kanıtlar
 
@@ -87,7 +97,8 @@ if (!efi_signed || !grub_util_is_regular (efi_signed))
 
 Ekran görüntüleri: `docs/kanit/sb_on_iso_security_violation.png`,
 `docs/kanit/sb_on_iso_mok_management.png`,
-`docs/kanit/sb_on_installed_access_denied.png`.
+`docs/kanit/sb_on_installed_access_denied.png` (`pardus-installer`),
+`docs/kanit/sb_on_debian_installer_access_denied.png` (Debian kurucusu).
 
 Kurulu sistemden (`pardus-installer` 4.0.1, Secure Boot kapalı):
 
@@ -114,8 +125,34 @@ $ sha256sum /boot/efi/EFI/pardus/grubx64.efi /boot/grub/x86_64-efi/core.efi \
 ef02b99e18268251f173c7bcff5302f0fa1eec1e099f28355c4b969b1ee866a3  /usr/lib/grub/x86_64-efi/monolithic/grubx64.efi
 ```
 
+Debian kurucusuyla yapılan kurulumdan (Secure Boot kapalı):
+
+```text
+$ dpkg -l shim-signed grub-efi-amd64-signed
+un  grub-efi-amd64-signed <yok>
+ii  shim-signed:amd64     1.51~1+deb13u1+16.1-2~deb13u1
+
+$ sudo ls -lR /boot/efi/EFI
+/boot/efi/EFI/BOOT:
+-rwx------ 1 root root 147456 Kas 28 21:47 BOOTX64.EFI
+/boot/efi/EFI/pardus:
+-rwx------ 1 root root 147456 Kas 28 21:47 grubx64.efi
+
+$ efibootmgr -v
+Boot0003* pardus  HD(1,GPT,…)/File(\EFI\pardus\grubx64.efi)
+
+$ sudo debconf-show grub-efi-amd64 | grep removable
+* grub2/force_efi_extra_removable: true
+```
+
 Tüm ölçümler, yöntem ve yeniden üretme betikleri:
-<!-- depo bağlantısı: docs/dogrulama.md, tests/vm/ -->
+https://github.com/afeyza/pardus-about/tree/onyukleme-sagligi/docs
+(`dogrulama.md`: `pardus-installer` kurulumu ve ISO;
+`pardus-dogrulama.md`: Debian kurucusuyla kurulum; `tests/vm/`:
+betikler).
+
+Bu çalışmanın pardus-about'a önerdiğimiz kodu:
+https://github.com/pardus/pardus-about/pull/36
 
 ### Sorularımız
 
