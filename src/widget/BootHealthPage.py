@@ -40,6 +40,11 @@ def escape(text):
     return GLib.markup_escape_text(text or "")
 
 
+def labelled(label, text):
+    """"<b>Label:</b> text" markup."""
+    return "<b>{}</b> {}".format(escape(label), escape(text))
+
+
 def wrapped_label(markup, css_class=None, selectable=False):
     label = Gtk.Label()
     label.set_markup(markup)
@@ -211,8 +216,13 @@ class BootHealthPage(Gtk.Box):
                 self.ui_boot_health_esp_label.set_text(
                     _("The EFI partition was inspected."))
         else:
-            self.ui_boot_health_esp_label.set_text(
-                messages.esp_reason_text(self.esp_reason))
+            reason = messages.esp_reason_text(self.esp_reason)
+            if self.state.get("esp") is not None:
+                # An earlier inspection succeeded and its result is still
+                # on the page; say so, or it looks like the new result.
+                reason = "{} {}".format(reason, _(
+                    "The result shown is from the previous inspection."))
+            self.ui_boot_health_esp_label.set_text(reason)
         self.show_result()
 
     # Showing the result
@@ -234,7 +244,7 @@ class BootHealthPage(Gtk.Box):
 
         if live_session:
             self.ui_boot_health_status_label.set_text(
-                messages.finding_message({}, True)["live_note"])
+                messages.translate(messages.LIVE_NOTE))
 
         listbox = self.ui_boot_health_findings_listbox
         for row in listbox.get_children():
@@ -263,22 +273,22 @@ class BootHealthPage(Gtk.Box):
         icon.set_valign(Gtk.Align.START)
         box.pack_start(icon, False, False, 0)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        texts.pack_start(wrapped_label(
-            "<b>{}</b>".format(escape(message["title"]))), False, False, 0)
-        texts.pack_start(wrapped_label(escape(message["detail"])),
-                         False, False, 0)
-        texts.pack_start(wrapped_label("<b>{}</b> {}".format(
-            escape(_("Recommended step:")), escape(message["action"])),
-            selectable=True), False, False, 0)
+        action = labelled(_("Recommended step:"), message["action"])
+        labels = [
+            wrapped_label("<b>{}</b>".format(escape(message["title"]))),
+            wrapped_label(escape(message["detail"])),
+            wrapped_label(action, selectable=True),
+        ]
         if message["undo"]:
-            texts.pack_start(wrapped_label("<b>{}</b> {}".format(
-                escape(_("To undo:")), escape(message["undo"])),
-                selectable=True), False, False, 0)
+            undo = labelled(_("To undo:"), message["undo"])
+            labels.append(wrapped_label(undo, selectable=True))
         if message["live_note"]:
-            texts.pack_start(wrapped_label(
-                "<i>{}</i>".format(escape(message["live_note"])),
-                "dim-label"), False, False, 0)
+            note = "<i>{}</i>".format(escape(message["live_note"]))
+            labels.append(wrapped_label(note, "dim-label"))
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        for label in labels:
+            texts.pack_start(label, False, False, 0)
         box.pack_start(texts, True, True, 0)
 
         row = Gtk.ListBoxRow()

@@ -77,7 +77,7 @@ FINDINGS = {
     },
     "sb_off_no_shim": {
         "title": _("Secure Boot is off; there is no shim on the EFI "
-                    "partition"),
+                   "partition"),
         "detail": _(
             "EFI/pardus/shimx64.efi was not found. shim is the signed "
             "first stage through which Linux systems normally start with "
@@ -238,17 +238,17 @@ SUBJECTS = {
     "MokSBStateRT": (
         _("shim validation could not be checked"),
         _("Whether shim checks signatures could not be read "
-           "(MokSBStateRT)."),
+          "(MokSBStateRT)."),
     ),
     "MokListRT": (
         _("The MOK list could not be checked"),
         _("The MOK list could not be read, so GRUB could not be "
-           "compared with it (MokListRT)."),
+          "compared with it (MokListRT)."),
     ),
     "SbatLevelRT": (
         _("SBAT revocations could not be checked"),
         _("The SBAT level of this computer could not be read "
-           "(SbatLevelRT)."),
+          "(SbatLevelRT)."),
     ),
     "kernel": (
         _("The kernel could not be checked"),

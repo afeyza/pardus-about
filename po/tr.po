@@ -768,5 +768,9 @@ msgstr "Önerilen adım:"
 msgid "To undo:"
 msgstr "Geri alma:"
 
+#: src/widget/BootHealthPage.py
+msgid "The result shown is from the previous inspection."
+msgstr "Gösterilen sonuç önceki incelemeye ait."
+
 #~ msgid "Computer"
 #~ msgstr "Bilgisayar"
