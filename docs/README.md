@@ -80,12 +80,11 @@ Paket, depo kökünde Debian araçlarıyla oluşturulur:
 sudo apt install devscripts debhelper meson
 cd ~/pardus-about
 git switch onyukleme-sagligi
-dch -v 1.2.7+onyukleme1 "Önyükleme Sağlığı modülü (BİL461)"
 dpkg-buildpackage -us -uc -b
 ```
 
-`dch`, sürüm satırı için `DEBEMAIL` ve `DEBFULLNAME` ortam
-değişkenlerini kullanır. `1.2.7+onyukleme1` sürümü Pardus'taki
+Sürüm girdisi `debian/changelog`'da hazırdır (#45); `dch` gerekmez.
+`1.2.7+onyukleme1` sürümü Pardus'taki
 `1.2.7`'den büyük, bir sonraki resmî sürümden küçüktür; Pardus yeni bir
 sürüm yayınlarsa resmî paket bunun yerine geçer.
 
@@ -274,7 +273,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi (#19); 6 Aralık'ta Pardus forumuna gönderildi |
-| `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
+| [demo.md](demo.md) | Video ve sözlü sunum için demo kılavuzu: sahneler, beklenen ekran çıktısı ve yedek plan (#18) |
 
 ## Dallar
 
