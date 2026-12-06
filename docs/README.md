@@ -235,8 +235,11 @@ atlanır (`skipped=1`).
 | Sena Çoban | GTK arayüzü, yetki akışı, mesajlar ve çeviri, sistem raporu satırı, `.deb` paketi, Pardus deposuna pull request (#17) |
 | Kıvanç Taş | Yetkili yardımcı araç ve polkit, test ortamı, doğrulama ve karşılaştırma testleri, teslim paketi |
 
-Kod incelemesi döngüseldir: Feyza'nın pull request'lerini Kıvanç,
-Kıvanç'ınkileri Sena, Sena'nınkileri Feyza inceler.
+Kod incelemesi: pull request'i, açan kişi dışındaki herhangi bir üye
+inceleyebilir; o an müsait olan inceler. (5 Aralık 2026'ya kadar
+inceleme döngüseldi: Feyza'nın PR'larını Kıvanç, Kıvanç'ınkileri Sena,
+Sena'nınkileri Feyza inceliyordu. Teslime az kaldığı için grup kararıyla
+değiştirildi.)
 
 ## İş takibi
 
