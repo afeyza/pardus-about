@@ -234,8 +234,12 @@ değil, "test edilen Pardus 25.2 kurulumunda" denmeli.
    gerekçelerinden biri).
 5. **Kullanıcı açısından sonuç:** bu sistemde Secure Boot açılırsa
    firmware imzasız GRUB'u reddeder ve sistem açılmaz. Bu kurulumda
-   Secure Boot açılarak denenmedi; `pardus-installer` kurulumunda ölçüldü
-   ("Access Denied"; rapor 7.2, #35).
+   6 Aralık'ta ölçüldü: VirtualBox'ta Secure Boot açılıp anahtarlar
+   kaydedilince firmware diskteki önyükleyiciyi "Access Denied" ile
+   reddetti ve "No bootable option or device was found" dedi
+   (`docs/kanit/sb_on_debian_installer_access_denied.png`). Aynı sonuç
+   `pardus-installer` kurulumunda da ölçüldü (rapor 7.2, #35); yani iki
+   kurulum yönteminde de Secure Boot açılınca sistem açılmıyor.
    Kurulum sırasında ya da kurulu sistemde bunu bildiren bir uyarıya
    rastlamadık; modülün çözdüğü sorun budur.
 
@@ -459,8 +463,5 @@ Sonuçlar:
 
 - Arayüz bu makinede değil, yeni kurulmuş ayrı bir Pardus 25.2 sanal
   makinesinde denendi (rapor 6.3.4).
-- Bu makinede Secure Boot açılıp sistemin gerçekten açılmadığı video
-  için gösterilecek (sonra `guncel` görüntüsüne dönülür).
-  `pardus-installer` kurulumunda ölçüldü (rapor 7.2, #35).
 - Canlı USB'deki çekirdek adı #35'te ölçüldü (`bilinen-kisitlar.md`,
   madde 8).

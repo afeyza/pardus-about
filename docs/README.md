@@ -199,7 +199,7 @@ Beklenen `result` (sanal makinede alınan gerçek çıktı):
 ```
 
 Anlamı: GRUB imzasız ve beklenen yolda shim yok; Secure Boot açılırsa
-sistemin açılmaması beklenir. Önerilen adım: "Secure Boot'u açmayın."
+sistem açılmaz (sanal makinede ölçüldü: firmware "Access Denied" diyor). Önerilen adım: "Secure Boot'u açmayın."
 
 Parola penceresi kapatılırsa (`esp_error: "cancelled"`) yalnızca
 `esp_not_checked` bulgusu çıkar.
