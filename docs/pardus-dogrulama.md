@@ -382,6 +382,68 @@ ESP olmadan sonuç değişmedi (`esp_not_checked`).
 Varsayılan kurulumun durumu ayrıca `tests/test_rules.py` içinde
 `test_stock_pardus_25_2_install` olarak sabitlendi.
 
+## Gerçek donanımda canlı USB (6 Aralık)
+
+Modül gerçek bir bilgisayarda, Pardus 25.2 XFCE canlı USB'siyle komut
+satırından çalıştırıldı. Bilgisayarın diskindeki Windows'a dokunulmadı;
+Pardus kurulmadı.
+
+- Donanım: ASUS VivoBook X415EA, BIOS `X415EA.306`, 64 bit UEFI
+  (`/sys/firmware/efi/fw_platform_size`: `64`).
+- Windows'ta `msinfo32`: BIOS modu UEFI, Güvenli Önyükleme kapalı.
+- Kod GitHub'dan `onyukleme-sagligi` dalının zip'i olarak indirildi.
+
+```
+$ python3 -m util.boothealth
+  "live_session": true,
+  "firmware": {"uefi": true, "secure_boot": false, "setup_mode": true},
+  "kernel": {"path": "/run/live/medium/live/vmlinuz-6.12.95+deb13-amd64",
+             "status": "ok", "pe": {"signed": true, "signature_count": 1, ...}},
+  "esp": null
+  bulgular: setup_mode (uyarı), esp_not_checked (bilgi)
+
+$ python3 -m util.boothealth --esp
+  "esp": {"path": "/boot/efi", ..., "errors": ["esp_not_mounted"]}
+  bulgular: setup_mode (uyarı), check_unavailable shim ve grub (bilgi)
+
+$ mokutil --sb-state
+SecureBoot disabled
+Platform is in Setup Mode
+
+$ od ile EFI değişkenleri (SecureBoot, SetupMode; son bayt)
+SecureBoot: 0
+SetupMode: 1
+$ ls /sys/firmware/efi/efivars | grep -E '^(PK|KEK|db|dbx)-'
+dbx-d719b2cb-3d3a-4596-a3bc-dad00e67656f
+
+$ efibootmgr
+BootCurrent: 0001
+Boot0000* Windows Boot Manager  ...\EFI\MICROSOFT\BOOT\BOOTMGFW.EFI
+Boot0001* UEFI: Generic Flash Disk 8.07
+```
+
+Sonuçlar:
+
+| Değer | Modül | `mokutil` | Doğrudan okuma |
+|---|---|---|---|
+| Secure Boot | kapalı | "SecureBoot disabled" | `SecureBoot` = 0 |
+| Setup Mode | açık (`setup_mode` uyarısı) | "Platform is in Setup Mode" | `SetupMode` = 1; `PK`, `KEK`, `db` yok |
+| Canlı oturum | `live_session: true` | – | açılış USB'den (`BootCurrent: 0001`) |
+
+- Modülün okuduğu üç değer de bağımsız iki yolla aynı çıktı.
+- Bu bilgisayarın firmware'inde Secure Boot anahtarları kayıtlı değil
+  (Setup Mode); Windows'un "Güvenli Önyükleme kapalı" demesinin nedeni bu.
+  `setup_mode` kuralı gerçek donanımda ilk kez tetiklendi.
+- Canlı oturum ve canlı çekirdek doğru bulundu; çekirdek imzalı.
+- `--esp` ile yardımcı araç `esp_not_mounted` döndü, uyarı üretilmedi
+  (`bilinen-kisitlar.md`, madde 8).
+- `mokutil` ve `efibootmgr` canlı ISO'da kurulu değil; kurmak için önce
+  `apt update` gerekti (ISO'daki paket listesinde eski sürümler 404
+  verdi).
+- Secure Boot açılarak deneme yapılmadı: anahtarlar kayıtlı olmadığı için
+  firmware'de anahtar yüklemek gerekirdi; bu, bilgisayarda kalıcı bir
+  değişiklik olurdu.
+
 ## Koda yansıyanlar
 
 - Çekirdek dosyası herkese okunabilir: yardımcı aracın çekirdeği
