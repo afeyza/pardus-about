@@ -5,8 +5,8 @@ kısıtlar") kullanılır (#27). Her madde için etkisi ve varsa geçici
 çözümü yazılıdır. Gerekçeler `docs/mimari.md`'de, gerçek sistemdeki
 kanıtlar `docs/pardus-dogrulama.md`'dedir.
 
-Durum: taslak (4 Aralık 2026). "Bilinen hatalar" bölümü #14'teki
-karşılaştırma ve başarısızlık testlerinin sonucuyla tamamlanacak.
+Durum: 5 Aralık 2026. "Bilinen hatalar" bölümü #14'teki yanlış alarm
+değerlendirmesine (#35, `docs/dogrulama.md`) göre yazıldı.
 
 ## Tasarımdan gelen kısıtlar
 
@@ -87,16 +87,19 @@ klasörleri `drwx------ root`). Yardımcı araç `pkexec` ile çalışır.
 
 ## Doğrulama sınırları
 
-### 6. Yalnızca tek bir Pardus 25.2 ortamında denendi
+### 6. Yalnızca sanal makinelerde ve iki kurulum yönteminde denendi
 
-Gerçek sistem doğrulaması bir VirtualBox sanal makinesinde, XFCE
-ISO'suyla ve yükleyicinin varsayılan seçenekleriyle yapıldı.
+Gerçek sistem doğrulaması XFCE ISO'suyla, sanal makinelerde ve iki
+kurulum yöntemiyle yapıldı: Debian kurucusu (`docs/pardus-dogrulama.md`)
+ve `pardus-installer` (#35, `docs/dogrulama.md`). İkisinde de EFI
+bölümünde shim yok ve GRUB imzasız; EFI bölümünün izinleri, `mokutil`
+ve yedek önyükleyici kurucuya göre değişiyor.
 
-- **Etkisi:** GNOME sürümü, başka kurulum seçenekleri, gerçek donanım
-  ve Pardus'un başka sürümleri denenmedi. Nedenin depo düzeyinde olması
-  (boş `grub-efi-amd64-signed` paketi) aynı depoyu kullanan kurulumlarda
-  da aynı durumu düşündürüyor, ama bu sınanmadı.
-- **Geçici çözüm:** ikinci bir ortamda doğrulama #7'de sürüyor.
+- **Etkisi:** GNOME sürümü, gerçek donanım ve Pardus'un başka sürümleri
+  denenmedi. Nedenin depo düzeyinde olması (boş `grub-efi-amd64-signed`
+  paketi) aynı depoyu kullanan kurulumlarda da aynı durumu düşündürüyor,
+  ama bu sınanmadı.
+- **Geçici çözüm:** yok.
 
 ### 7. Secure Boot açık senaryosu gerçek sistemde denenmedi
 
@@ -140,5 +143,24 @@ komut, karar 7).
 
 ## Bilinen hatalar
 
-Şu an bilinen açık hata yok. #14'teki karşılaştırma matrisi, yanlış
-alarm ve başarısızlık testlerinde bulunan hatalar buraya eklenecek.
+### 10. Bozuk GRUB uyarı olarak gösterilmez
+
+#14'teki yanlış alarm değerlendirmesinde bulundu (#35,
+`docs/dogrulama.md`, madde 3). EFI bölümündeki `EFI/pardus/grubx64.efi`
+okunabiliyor ama PE olarak ayrıştırılamıyorsa (`malformed`), kural
+motoru yalnızca bilgi düzeyinde `check_unavailable` (konu: GRUB) üretir
+ve genel sonuç "bilgi" olur.
+
+- **Etkisi:** Bozuk bir önyükleyici gerçek bir sorun olduğu hâlde
+  kullanıcı uyarı görmez; "kontrol edilemedi" görür. Sistem zaten
+  açılmış olduğu için bu durum, dosya açılıştan sonra bozulmadıkça
+  oluşmaz.
+- **Neden düzeltilmedi:** Ayrı bir uyarı yeni bir bulgu kimliği ve
+  mesajı gerektirir; `check_unavailable`'ın seviyesini yükseltmek ise
+  "kontrol edilemedi" mesajıyla çelişir. Teslim süresi nedeniyle kural
+  motoru, mesajlar ve testler değiştirilmedi.
+- **Geçici çözüm:** "Teknik ayrıntılar"daki JSON'da (`state` → `esp` → `files`)
+  GRUB'un durumu `malformed` olarak görünür.
+- **Dosya yoksa (`missing`):** bilgi düzeyinde kalması bilinçlidir;
+  modül yalnızca beklenen yola bakar (madde 2), GRUB başka bir yolda
+  olabilir.
