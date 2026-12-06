@@ -478,15 +478,15 @@ Kullanılan üçüncü taraf bileşenler `docs/ucuncu_taraf.md`'de.
 
 | Dosya | Satır | Test | Görevi |
 |---|---|---|---|
-| `src/util/boothealth/messages.py` | 347 | 14 (`test_messages`) | bulgu kimliği → çevrilebilir metin |
-| `src/widget/BootHealthPage.py` | 287 | – | Önyükleme Sağlığı sayfası ve yetki akışı |
+| `src/util/boothealth/messages.py` | 350 | 14 (`test_messages`) | bulgu kimliği → çevrilebilir metin |
+| `src/widget/BootHealthPage.py` | 297 | – | Önyükleme Sağlığı sayfası ve yetki akışı |
 | `src/util/boothealth/report.py` | 44 | 3 (`test_report`) | sistem raporuna `boot_health.json` |
 | `src/MainWindow.py` | +26 | – | sayfanın ana pencereye eklenmesi |
 | `src/util/SystemReportManager.py` | +21 | – | raporda `report.py`'nin çağrılması |
-| `po/tr.po` | +85 metin | (`test_messages`) | Türkçe çeviriler |
+| `po/tr.po` | +86 metin | (`test_messages`) | Türkçe çeviriler |
 
-`[PR'LAR BİRLEŞİNCE GÜNCELLENECEK]` Sayılar 5 Aralık 2026'daki
-`arayuz` ve `rapor-json` dallarına göredir.
+Sayılar 6 Aralık 2026'daki `onyukleme-sagligi` dalına göredir
+(`a4df5a0`); bu dalda toplam 242 test geçiyor.
 
 #### 6.3.2 Gerçekleştirim ayrıntıları
 
