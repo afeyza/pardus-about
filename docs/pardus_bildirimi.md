@@ -1,9 +1,10 @@
-# Pardus'a durum bildirimi: taslak (#19)
+# Pardus'a durum bildirimi (#19)
 
-Durum: **taslak, gönderilmedi.** Gönderim kanalı ve gönderen ekipçe
-seçilecek (`/etc/os-release`: `BUG_REPORT_URL="https://talep.pardus.org.tr/"`;
-alternatif: forum.pardus.org.tr). Gönderildiğinde bağlantısı buraya ve
-rapora eklenecek.
+Durum: **gönderildi (6 Aralık 2026).** Aşağıdaki metin Pardus forumunda
+(forum.pardus.org.tr, Genel → Geri Bildirim) yeni konu olarak gönderildi;
+yeni hesap olduğu için moderatör onayı bekliyor. Onaylanınca bağlantısı
+buraya eklenecek. Diğer resmi kanal: `talep.pardus.org.tr`
+(`/etc/os-release`: `BUG_REPORT_URL`).
 
 Dil, 19 Ekim kararına göre "hata" değil "tespit edilen durum"dur.
 
