@@ -76,8 +76,35 @@ aynıdır.
 
 ### `.deb` paketiyle
 
-`[BEKLİYOR #16]` Paket oluşturma ve temiz bir Pardus 25.2'ye kurulum
-adımları.
+Bu adımlar 5 Aralık 2026'da yeni kurulmuş bir Pardus 25.2'de denendi.
+
+Paket, depo kökünde Debian araçlarıyla oluşturulur:
+
+```bash
+sudo apt install devscripts debhelper meson
+cd ~/pardus-about
+git switch onyukleme-sagligi
+dch -v 1.2.7+onyukleme1 "Önyükleme Sağlığı modülü (BİL461)"
+dpkg-buildpackage -us -uc -b
+```
+
+`dch`, sürüm satırı için `DEBEMAIL` ve `DEBFULLNAME` ortam
+değişkenlerini kullanır. `1.2.7+onyukleme1` sürümü Pardus'taki
+`1.2.7`'den büyük, bir sonraki resmî sürümden küçüktür; Pardus yeni bir
+sürüm yayınlarsa resmî paket bunun yerine geçer.
+
+Kurulum ve kontrol:
+
+```bash
+sudo apt install ../pardus-about_1.2.7+onyukleme1_all.deb
+ls -l /usr/share/pardus/pardus-about/src/BootHealthHelper.py   # -rwxr-xr-x
+ls /usr/share/polkit-1/actions/ | grep boot-health
+pardus-about
+```
+
+Kurulu pakette parola penceresi yardımcı aracın kendi polkit eylemini
+gösterir ("EFI bölümündeki önyükleme dosyalarını okumak için
+yetkilendirme gerekiyor").
 
 ## Çalıştırma komutları
 
@@ -106,8 +133,23 @@ python3 -m unittest discover -s tests -v
 
 ### Uygulamada
 
-`[BEKLİYOR #10, #11]` "Önyükleme Sağlığı" sayfası: sayfanın açılması,
-sonucun okunması, "EFI bölümünü incele" düğmesi ve parola penceresi.
+1. pardus-about'u açın ve başlık çubuğunda **Önyükleme Sağlığı**'na
+   geçin. Kontrol sayfa ilk açıldığında parola sorulmadan çalışır; genel
+   durum en üstte, bulgular altında listelenir.
+2. Her bulguda ne bulunduğu, neden önemli olduğu, **önerilen adım** ve
+   varsa **geri alma** adımı yazar.
+3. İlk sonuçta "EFI bölümü incelenmedi" bulgusu görünür. Tam sonuç için
+   alttaki **EFI bölümünü de incele** düğmesine basın ve yönetici
+   parolanızı girin. shim ve GRUB incelenir, sonuç yenilenir.
+4. Parola penceresini kapatırsanız ya da yetki verilmezse kısmi sonuç
+   ekranda kalır ve düğmenin yanında nedeni yazar; düğmeye yeniden
+   basabilirsiniz.
+5. **Teknik ayrıntılar** bölümü, komut satırı çıktısının aynısını (JSON)
+   seçilebilir metin olarak gösterir; destek isterken kopyalanabilir.
+
+Menüdeki "Sistem Raporu Çıkart..." ile üretilen arşivde
+`boot_health.json` da bulunur. Rapor zaten yönetici yetkisiyle
+üretildiği için EFI bölümü ayrıca parola sorulmadan incelenir.
 
 ### Sonucun anlamı
 
