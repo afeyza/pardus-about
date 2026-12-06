@@ -298,4 +298,7 @@ python3 scripts/teslim.py --draft    # rapor ya da video bağlantısı henüz yo
 
 Paket `HEAD`'deki commit'lenmiş dosyalardan üretilir (`source_code/`);
 `README.md`, `technical_report.pdf` ve `VIDEO_LINK.txt` yanına eklenir.
+Zip'i `unzip` ya da dosya yöneticisiyle açın: Python'un `zipfile`
+modülü dosya izinlerini korumaz ve `src/BootHealthHelper.py`
+çalıştırılabilir olmaz.
 Ayrıntılar: `python3 scripts/teslim.py --help`.
