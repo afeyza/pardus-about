@@ -54,8 +54,9 @@ dosyasında imza tablosu yoktu (`docs/BIL461_Proje_Onerisi.pdf`, 2.
 bölüm). Dönem içinde aynı durum kurulu bir sistemde de görüldü. Test
 edilen Pardus 25.2 kurulumunda EFI bölümünde shim yok ve GRUB imzasız;
 nedeni Pardus deposundaki boş `grub-efi-amd64-signed` paketi. Bu
-kurulumda Secure Boot açılırsa sistemin açılmaması beklenir, ama ne
-kurulum sırasında ne de kurulu sistemde bunu bildiren bir uyarı var
+kurulumda Secure Boot açılınca sistem açılmıyor (firmware "Access
+Denied" diyor; iki kurulum yönteminde ölçüldü), ama ne kurulum sırasında
+ne de kurulu sistemde bunu bildiren bir uyarı var
 (`docs/pardus-dogrulama.md`, "Sonuçlar").
 
 **Amaç.** pardus-about'a, önyükleme zincirini inceleyip sonucu Türkçe ve
