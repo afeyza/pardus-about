@@ -702,9 +702,8 @@ PR'larını Kıvanç, Kıvanç'ınkileri Sena, Sena'nınkileri Feyza inceledi.
 Teslime az kaldığı için 5 Aralık'ta grup kararıyla bu sıra kaldırıldı;
 o tarihten sonra bir PR'ı, açan kişi dışında o an müsait olan üye
 inceledi (`docs/README.md`). Uygulamada döngüsel düzen her zaman
-işlemedi. Teşhis modülünün PR'larından dördü (#24 PE ayrıştırıcı, #28
-efivars, #29 collect, #30 kural motoru) son haftada süre nedeniyle
-incelemesiz birleştirildi; bunlara birleşmiş hâlleriyle göz atılıp sorun
+işlemedi. Feyza'nın PR'larının hepsi (#24, #28–#33 ve #36–#41) son
+haftada süre nedeniyle incelemesiz birleştirildi; bunlara birleşmiş hâlleriyle göz atılıp sorun
 bulunursa yeni PR'la düzeltilmesi kararlaştırıldı. Kod incelemesinde
 bulunan sorunlar mimari belgeye numaralı kural olarak işlendi; örneğin
 kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
