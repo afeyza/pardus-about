@@ -54,8 +54,9 @@ dosyasında imza tablosu yoktu (`docs/BIL461_Proje_Onerisi.pdf`, 2.
 bölüm). Dönem içinde aynı durum kurulu bir sistemde de görüldü. Test
 edilen Pardus 25.2 kurulumunda EFI bölümünde shim yok ve GRUB imzasız;
 nedeni Pardus deposundaki boş `grub-efi-amd64-signed` paketi. Bu
-kurulumda Secure Boot açılırsa sistemin açılmaması beklenir, ama ne
-kurulum sırasında ne de kurulu sistemde bunu bildiren bir uyarı var
+kurulumda Secure Boot açılınca sistem açılmıyor (firmware "Access
+Denied" diyor; iki kurulum yönteminde ölçüldü), ama ne kurulum sırasında
+ne de kurulu sistemde bunu bildiren bir uyarı var
 (`docs/pardus-dogrulama.md`, "Sonuçlar").
 
 **Amaç.** pardus-about'a, önyükleme zincirini inceleyip sonucu Türkçe ve
@@ -243,16 +244,6 @@ oturum, kurulu sistem değil" notu eklenir.
 ## 5. Sistem mimarisi
 
 Sorumlu: Feyza
-
-<!--
-Doğrulanmayı bekleyenler (4 Aralık):
-- Sena: sayfa açılınca parolasız kontrol kendiliğinden mi çalışacak;
-  "EFI bölümünü incele" düğmesi ve parola akışı Şema 2'deki gibi mi;
-  messages.py variant/subject alanlarını kullanacak mı; boot_health.json
-  rapor üretilirken root yetkisiyle mi yazılacak (karar 3).
-- Kıvanç: yardımcı aracın yalnızca üç sabit dosyayı okuduğu ve her zaman
-  0 ile çıktığı (koddan doğrulandı, onay bekleniyor).
--->
 
 Modül, pardus-about'a eklenen bağımsız bir alt pakettir
 (`src/util/boothealth/`). Mevcut koda dokunduğu yerler sınırlıdır:
@@ -566,9 +557,10 @@ Kullanılabilirlik bulguları teknik testlerden ayrı verilir.
 
 Teşhis modülünün testleri `tests/` altında, yalnızca `unittest` ile
 yazıldı. Pardus kurulu olmayan bir makinede de çalışırlar ve her PR'da
-CI'da koşarlar. 4 Aralık 2026 itibarıyla modülün 195 testi var (`pe` 38,
-`efivars` 42, `collect` 38, `rules` 61, `check` 16). Testler dört şeyi
-güvenceye alır:
+CI'da koşarlar. 6 Aralık 2026 itibarıyla modülün 195 testi var (`pe` 38,
+`efivars` 42, `collect` 38, `rules` 61, `check` 16); yardımcı araç (30),
+mesajlar (14), sistem raporu (3) ve sahte kök dizinler (7) testleriyle
+birlikte depoda 249 test var. Testler dört şeyi güvenceye alır:
 
 - **Ayrıştırıcıların doğruluğu.** PE testleri hem testte üretilen
   sentetik dosyalarla (`pe_builder.py`) hem ISO'dan çıkarılan gerçek shim
@@ -750,8 +742,24 @@ Test edilen kurulumda modül, ESP'de shim olmadığını ve GRUB'un imzasız
 olduğunu bularak "Secure Boot'u açmayın" uyarısını verdi; Pardus'un
 kullanıcıya hiçbir yerde söylemediği bir durumu teşhis etti.
 
-`[TESLİMDEN ÖNCE GÜNCELLENECEK]` Arayüz entegrasyonunun (#10, #11, #12)
-son durumu.
+Modül pardus-about'a "Önyükleme Sağlığı" sayfası olarak eklendi (#42),
+sonucu sistem raporuna `boot_health.json` olarak yazılıyor (#43) ve
+`1.2.7+onyukleme1` paketiyle kuruluyor (#45). Sayfa, parola akışı ve
+rapor yeni kurulmuş bir Pardus 25.2 sanal makinesinde hem kaynak koddan
+hem kurulu paketten denendi (6.3.4); sonuç ilk test kurulumundakiyle aynı
+çıktı: shim yok, GRUB imzasız. Modül ayrıca gerçek bir bilgisayarda
+(ASUS VivoBook X415EA) canlı USB ile çalıştırıldı; firmware'in Setup
+Mode'da olduğunu buldu ve okuduğu değerler `mokutil` ile aynı çıktı
+(`docs/pardus-dogrulama.md`).
+
+**Öneri belgesindeki başarı ölçütleri:**
+
+| Ölçüt | Durum | Kanıt |
+|---|---|---|
+| Sekiz senaryonun her biri için birim testi; ISO'daki gerçek dosyalarla sınama | Karşılandı | 7.1: 249 test; ISO'dan çıkarılmış imzasız GRUB ve imzalı shim |
+| Temel okumaların root olmadan çalışması; tek yetki isteği; yetki verilmezse kısıtlı sonuç | Karşılandı | Karar 4 ve 6; parola penceresi kapatılınca kısmi sonuç kalıyor (6.3) |
+| Sanal makinelerde ve test cihazında (Legacy, UEFI, Secure Boot açık) doğru tespit ve arayüzde Türkçe mesaj | Büyük ölçüde | UEFI'li kurulu sistem iki kurucuyla, arayüz dahil denendi; Legacy BIOS ve Setup Mode gerçek UEFI firmware'iyle (OVMF) sınandı (7.2, 7.3); gerçek bir bilgisayarda canlı USB ile firmware değerleri `mokutil` ile aynı çıktı. Secure Boot açıkken kurulu Pardus açılmadığı ("Access Denied") için modül o durumda çalıştırılamadı; bu, modülün verdiği uyarının kendisidir. Secure Boot açık durumlar birim testleri ve sahte kök dizinlerle sınandı. Gerçek donanıma kurulu Pardus denenmedi. |
+| Arayüzde yeni sekme; özetin sistem raporuna eklenmesi | Karşılandı | #42, #43; sanal makinede kurulu paketle denendi (6.3.4) |
 
 ### 9.2 Kısıtlar
 
@@ -765,7 +773,7 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 | Modül yalnızca teşhis eder, zinciri düzeltmez | Debian'ın imzalı GRUB'u önerilmez (Pardus'un GRUB'unu değiştirir, ilk güncellemede geri döner) |
 | shim çalışmadıysa MOK ve SBAT kontrolleri yapılamaz | Bu alanlar "bilinmiyor" olur |
 | EFI bölümünü incelemek parola ister | Parola verilmezse sonuç kısmidir |
-| Yalnızca sanal makinelerde ve iki kurulum yönteminde denendi; Secure Boot açık senaryosu gerçek sistemde denenmedi | Sonuçlar test edilen kurulumlara göre ifade edildi |
+| Kurulu Pardus yalnızca sanal makinelerde (iki kurulum yöntemi) denendi; gerçek donanımda yalnızca canlı USB. Secure Boot açık ve sağlıklı durum gerçek sistemde oluşmuyor | Sonuçlar test edilen kurulumlara göre ifade edildi |
 | Bilinen hata: EFI bölümündeki GRUB bozuksa yalnızca bilgi düzeyinde "kontrol edilemedi" çıkar | Bozuk önyükleyici uyarı olarak gösterilmez |
 
 ### 9.3 İsteğe bağlı işlevlerin akıbeti
