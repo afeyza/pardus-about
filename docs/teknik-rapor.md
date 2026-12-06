@@ -244,16 +244,6 @@ oturum, kurulu sistem değil" notu eklenir.
 
 Sorumlu: Feyza
 
-<!--
-Doğrulanmayı bekleyenler (4 Aralık):
-- Sena: sayfa açılınca parolasız kontrol kendiliğinden mi çalışacak;
-  "EFI bölümünü incele" düğmesi ve parola akışı Şema 2'deki gibi mi;
-  messages.py variant/subject alanlarını kullanacak mı; boot_health.json
-  rapor üretilirken root yetkisiyle mi yazılacak (karar 3).
-- Kıvanç: yardımcı aracın yalnızca üç sabit dosyayı okuduğu ve her zaman
-  0 ile çıktığı (koddan doğrulandı, onay bekleniyor).
--->
-
 Modül, pardus-about'a eklenen bağımsız bir alt pakettir
 (`src/util/boothealth/`). Mevcut koda dokunduğu yerler sınırlıdır:
 arayüze eklenen sayfa, sistem raporuna eklenen bir dosya ve yeni bir
@@ -566,9 +556,10 @@ Kullanılabilirlik bulguları teknik testlerden ayrı verilir.
 
 Teşhis modülünün testleri `tests/` altında, yalnızca `unittest` ile
 yazıldı. Pardus kurulu olmayan bir makinede de çalışırlar ve her PR'da
-CI'da koşarlar. 4 Aralık 2026 itibarıyla modülün 195 testi var (`pe` 38,
-`efivars` 42, `collect` 38, `rules` 61, `check` 16). Testler dört şeyi
-güvenceye alır:
+CI'da koşarlar. 6 Aralık 2026 itibarıyla modülün 195 testi var (`pe` 38,
+`efivars` 42, `collect` 38, `rules` 61, `check` 16); yardımcı araç (30),
+mesajlar (14), sistem raporu (3) ve sahte kök dizinler (7) testleriyle
+birlikte depoda 249 test var. Testler dört şeyi güvenceye alır:
 
 - **Ayrıştırıcıların doğruluğu.** PE testleri hem testte üretilen
   sentetik dosyalarla (`pe_builder.py`) hem ISO'dan çıkarılan gerçek shim
@@ -750,8 +741,12 @@ Test edilen kurulumda modül, ESP'de shim olmadığını ve GRUB'un imzasız
 olduğunu bularak "Secure Boot'u açmayın" uyarısını verdi; Pardus'un
 kullanıcıya hiçbir yerde söylemediği bir durumu teşhis etti.
 
-`[TESLİMDEN ÖNCE GÜNCELLENECEK]` Arayüz entegrasyonunun (#10, #11, #12)
-son durumu.
+Modül pardus-about'a "Önyükleme Sağlığı" sayfası olarak eklendi (#42),
+sonucu sistem raporuna `boot_health.json` olarak yazılıyor (#43) ve
+`1.2.7+onyukleme1` paketiyle kuruluyor (#45). Sayfa, parola akışı ve
+rapor yeni kurulmuş bir Pardus 25.2 sanal makinesinde hem kaynak koddan
+hem kurulu paketten denendi (6.3.4); sonuç ilk test kurulumundakiyle aynı
+çıktı: shim yok, GRUB imzasız.
 
 ### 9.2 Kısıtlar
 
