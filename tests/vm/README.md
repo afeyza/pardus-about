@@ -74,6 +74,7 @@ Sonuç dosyaları ve geçici diskler `PARDUS_VM_OUT` altına yazılır
 | `check.sh` | Konukta çalışır: EFI değişkenleri, `mokutil`, `/boot/efi`, paketler, `collect.py`, yardımcı araç, `compare_tools.py efivars` |
 | `installed_run.py [--overlay] NAME 'CMD'` | Kurulu diski açar, `CMD`'yi seri konsolda `pardus` kullanıcısıyla çalıştırır (`{sudo}` root için). `--overlay`: kurulu diskin geçici bir kopyası, örneğin paket kurmak için |
 | `pkexec_test.py` | Geçici kopyada yardımcı aracı ve polkit eylemini kurar, XFCE oturumundan `pkexec`'i çalıştırır: pencere kapatıldı (126), parola (0), `auth_admin_keep` |
+| `ui_fixture.py SENARYO [--esp fixture\|pkexec] [--click N]` | Önyükleme Sağlığı sayfasını değiştirmeden, `tests/fixtures/roots/SENARYO` verisiyle açar (#15 kullanılabilirlik değerlendirmesi). Sanal makinede (GTK gerekir) çalışır; `real` sahte veri kullanmaz |
 | `vmctl.py` | QMP ve seri port: ekran görüntüsü, tuş gönderme, komut çalıştırma |
 
 Kurulu sistemde hiçbir dosya değiştirilmez: seri konsol `systemctl

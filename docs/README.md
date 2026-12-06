@@ -264,7 +264,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi taslağı (#19), gönderilmedi |
-| [kullanilabilirlik.md](kullanilabilirlik.md) | Kullanılabilirlik değerlendirmesi planı: görevler ve gözlenecekler (#15) |
+| [kullanilabilirlik.md](kullanilabilirlik.md) | Kullanılabilirlik değerlendirmesi (#15): denemeden önce yazılan görevler, bilişsel adım adım değerlendirmenin bulguları ve ekran görüntüleri |
 | `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
 
 ## Dallar
