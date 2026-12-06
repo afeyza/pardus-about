@@ -1,0 +1,1 @@
+pkexec /usr/share/pardus/pardus-about/src/BootHealthHelper.py > /tmp/pk$1.out 2> /tmp/pk$1.err; echo $? > /tmp/pk$1.rc; [ $1 = 5 ] && { pkexec /usr/share/pardus/pardus-about/src/BootHealthHelper.py > /tmp/pk6.out 2> /tmp/pk6.err; echo $? > /tmp/pk6.rc; }; true

@@ -1,0 +1,10 @@
+tr.org.pardus.pkexec.pardus-about.boot-health:
+  description:       Inspect boot files on the EFI system partition.
+  message:           Authentication is required to read the boot files on the EFI system partition
+  vendor:            Pardus Developers
+  vendor_url:        http://www.pardus.org.tr/
+  icon:              
+  implicit any:      auth_admin
+  implicit inactive: auth_admin
+  implicit active:   auth_admin_keep
+  annotation:        org.freedesktop.policykit.exec.path -> /usr/share/pardus/pardus-about/src/BootHealthHelper.py

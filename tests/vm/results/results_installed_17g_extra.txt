@@ -1,0 +1,31 @@
+proc /proc proc defaults 0 0
+# /dev/vda2
+UUID=750c8c8b-81d3-44d0-8a6d-fae333cdd373 /  ext4 defaults,rw 0 1
+# /dev/vda1
+UUID=1817-362B /boot/efi  vfat,rw defaults 0 1
+
+BootCurrent: 0004
+Timeout: 0 seconds
+BootOrder: 0004,0003,0000,0002
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+      dp: 04 07 14 00 c9 bd b8 7c eb f8 34 4f aa ea 3e e4 af 65 16 a1 / 04 06 14 00 21 aa 2c 46 14 76 03 45 83 6e 8a b6 f4 66 23 31 / 7f ff 04 00
+Boot0002* EFI Internal Shell	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(7c04a583-9e3e-4f1c-ad65-e05268d0b4d1)
+      dp: 04 07 14 00 c9 bd b8 7c eb f8 34 4f aa ea 3e e4 af 65 16 a1 / 04 06 14 00 83 a5 04 7c 3e 9e 1c 4f ad 65 e0 52 68 d0 b4 d1 / 7f ff 04 00
+Boot0003* UEFI Misc Device	PciRoot(0x0)/Pci(0x3,0x0){auto_created_boot_option}
+      dp: 02 01 0c 00 d0 41 03 0a 00 00 00 00 / 01 01 06 00 00 03 / 7f ff 04 00
+    data: 4e ac 08 81 11 9f 59 4d 85 0e e2 1a 52 2c 59 b2
+Boot0004* pardus	HD(1,GPT,c7073303-9a5b-4d5f-9268-c33510fb6bbd,0x1000,0x8f000)/File(\EFI\pardus\grubx64.efi)
+      dp: 04 01 2a 00 01 00 00 00 00 10 00 00 00 00 00 00 00 f0 08 00 00 00 00 00 03 33 07 c7 5b 9a 5f 4d 92 68 c3 35 10 fb 6b bd 02 02 / 04 04 34 00 5c 00 45 00 46 00 49 00 5c 00 70 00 61 00 72 00 64 00 75 00 73 00 5c 00 67 00 72 00 75 00 62 00 78 00 36 00 34 00 2e 00 65 00 66 00 69 00 00 00 / 7f ff 04 00
+
+toplam 152
+drwxr-xr-x 2 root root   4096 Ara  3 17:08 .
+drwxr-xr-x 3 root root   4096 Ara  3 17:08 ..
+-rwxr-xr-x 1 root root 147456 Ara  3 17:08 grubx64.efi
+
+## /boot/efi/EFI/pardus/grubx64.efi
+No signature table present
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/efi/EFI/pardus/grubx64.efi
+## /boot/efi/EFI/*/*.EFI
+Error reading file /boot/efi/EFI/*/*.EFI: No such file or directory
+Can't open image /boot/efi/EFI/*/*.EFI
+sha256sum: '/boot/efi/EFI/*/*.EFI': Böyle bir dosya ya da dizin yok
