@@ -10,7 +10,7 @@ Bu dosya teslim paketinde kök `README.md` olarak yer alır
 özgün dosyasıdır ve değiştirilmez; projeye ait her belge `docs/`
 klasöründedir.
 
-> **Taslak (4 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
+> **Taslak (6 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
 > issue bitince doldurulacak.
 
 ## Ne yapıyor
@@ -70,10 +70,6 @@ Kaynak koddan çalıştırırken polkit eylemi kurulu olmadığı için EFI
 bölümü incelemesinde genel yönetici parolası penceresi açılır; işlev
 aynıdır.
 
-`[BEKLİYOR #25]` EFI bölümünü okuyan yardımcı araç
-(`src/BootHealthHelper.py`) birleşince bu adım tamamlanır; o zamana kadar
-`--esp` çalışmaz (`esp_error` boş olmaz).
-
 ### `.deb` paketiyle
 
 Bu adımlar 5 Aralık 2026'da yeni kurulmuş bir Pardus 25.2'de denendi.
@@ -84,12 +80,11 @@ Paket, depo kökünde Debian araçlarıyla oluşturulur:
 sudo apt install devscripts debhelper meson
 cd ~/pardus-about
 git switch onyukleme-sagligi
-dch -v 1.2.7+onyukleme1 "Önyükleme Sağlığı modülü (BİL461)"
 dpkg-buildpackage -us -uc -b
 ```
 
-`dch`, sürüm satırı için `DEBEMAIL` ve `DEBFULLNAME` ortam
-değişkenlerini kullanır. `1.2.7+onyukleme1` sürümü Pardus'taki
+Sürüm girdisi `debian/changelog`'da hazırdır (#45); `dch` gerekmez.
+`1.2.7+onyukleme1` sürümü Pardus'taki
 `1.2.7`'den büyük, bir sonraki resmî sürümden küçüktür; Pardus yeni bir
 sürüm yayınlarsa resmî paket bunun yerine geçer.
 
@@ -211,8 +206,22 @@ Parola penceresi kapatılırsa (`esp_error: "cancelled"`) yalnızca
 
 ### Test verisi kipi
 
-`[BEKLİYOR #8]` Her bulgu senaryosu için hazırlanmış sahte kök dizinlerle
-(`tests/fixtures/roots/`) modülün çalıştırılması ve beklenen sonuçlar.
+Her bulgu senaryosu için `tests/fixtures/roots/` altında hazırlanmış bir
+sahte kök dizin var (#8); liste ve her senaryonun beklenen bulguları
+`tests/fixtures/roots/README.md`'de. Modül bu dizinlerle, gerçek sisteme
+dokunmadan çalıştırılabilir. Örneğin Secure Boot açık ve sağlıklı bir
+sistem (`src/` klasöründen):
+
+```bash
+R=../tests/fixtures/roots/sb_on_chain_ok
+python3 -c "import json; print(json.dumps(json.load(open('$R/expected.json'))['state']['esp']))" > /tmp/esp.json
+python3 -m util.boothealth --root $R/root --esp-json /tmp/esp.json --kernel-release 6.12.118+deb13-amd64
+```
+
+Beklenen sonuç: `"overall": "ok"`, bulgu `sb_on_chain_ok`. `R`'yi başka
+bir dizinle değiştirerek (ör. `setup_mode`, `sb_on_grub_changed`) diğer
+senaryolar denenebilir. EFI bölümü `--esp-json` ile verilir, çünkü
+`--esp` her zaman gerçek `/boot/efi`'yi okur (karar 7).
 
 ### Birim testleri
 
@@ -264,7 +273,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi taslağı (#19), gönderilmedi |
-| `demo.md` | `[BEKLİYOR #10]` Sözlü sunum için demo kılavuzu: her senaryonun girdisi, beklenen ekran çıktısı ve yedek plan |
+| [demo.md](demo.md) | Video ve sözlü sunum için demo kılavuzu: sahneler, beklenen ekran çıktısı ve yedek plan (#18) |
 
 ## Dallar
 

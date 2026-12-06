@@ -233,8 +233,9 @@ değil, "test edilen Pardus 25.2 kurulumunda" denmeli.
    güncellemesinde üzerine yazılacağını da bu gösteriyor (kural 17'nin
    gerekçelerinden biri).
 5. **Kullanıcı açısından sonuç:** bu sistemde Secure Boot açılırsa
-   firmware imzasız GRUB'u reddeder ve sistem açılmaz (beklenen davranış;
-   Secure Boot açılarak henüz denenmedi, bkz. "Henüz yapılmayanlar").
+   firmware imzasız GRUB'u reddeder ve sistem açılmaz. Bu kurulumda
+   Secure Boot açılarak denenmedi; `pardus-installer` kurulumunda ölçüldü
+   ("Access Denied"; rapor 7.2, #35).
    Kurulum sırasında ya da kurulu sistemde bunu bildiren bir uyarıya
    rastlamadık; modülün çözdüğü sorun budur.
 
@@ -394,12 +395,10 @@ Varsayılan kurulumun durumu ayrıca `tests/test_rules.py` içinde
 
 ## Henüz yapılmayanlar
 
-- Arayüz üzerinden çalıştırma: modüller doğrudan çağrılarak sınandı;
-  arayüz entegrasyonu (#12) bitince "Önyükleme Sağlığı" sayfası ve
-  `pkexec` yetki penceresi bu makinede denenecek.
-- Secure Boot açık senaryosu gerçek sistemde sınanmadı (yalnızca
-  birim testlerinde ve sahte kök dizinlerde).
-- VirtualBox'ta Secure Boot açılıp sistemin gerçekten açılmadığı
-  gösterilecek (video için; sonra `temiz-kurulum` görüntüsüne dönülür).
-- Pardus canlı USB'sinde çekirdeğin `/run/live/medium/live/` altındaki
-  adı.
+- Arayüz bu makinede değil, yeni kurulmuş ayrı bir Pardus 25.2 sanal
+  makinesinde denendi (rapor 6.3.4).
+- Bu makinede Secure Boot açılıp sistemin gerçekten açılmadığı video
+  için gösterilecek (sonra `guncel` görüntüsüne dönülür).
+  `pardus-installer` kurulumunda ölçüldü (rapor 7.2, #35).
+- Canlı USB'deki çekirdek adı #35'te ölçüldü (`bilinen-kisitlar.md`,
+  madde 8).

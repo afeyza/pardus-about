@@ -5,7 +5,7 @@ kısıtlar") kullanılır (#27). Her madde için etkisi ve varsa geçici
 çözümü yazılıdır. Gerekçeler `docs/mimari.md`'de, gerçek sistemdeki
 kanıtlar `docs/pardus-dogrulama.md`'dedir.
 
-Durum: 5 Aralık 2026. "Bilinen hatalar" bölümü #14'teki yanlış alarm
+Durum: 6 Aralık 2026. "Bilinen hatalar" bölümü #14'teki yanlış alarm
 değerlendirmesine (#35, `docs/dogrulama.md`) göre yazıldı.
 
 ## Tasarımdan gelen kısıtlar
@@ -101,35 +101,41 @@ ve yedek önyükleyici kurucuya göre değişiyor.
   ama bu sınanmadı.
 - **Geçici çözüm:** yok.
 
-### 7. Secure Boot açık senaryosu gerçek sistemde denenmedi
+### 7. "Secure Boot açık ve sağlıklı" durumu gerçek sistemde denenmedi
 
-Test edilen kurulumda imzalı bir zincir olmadığı için "Secure Boot açık
-ve sağlıklı" durumu gerçek sistemde oluşmuyor.
+Test edilen kurulumlarda imzalı bir zincir olmadığı için bu durum gerçek
+sistemde oluşmuyor. Secure Boot açılınca kurulu sistemin açılmadığı
+`pardus-installer` kurulumunda ölçüldü (firmware GRUB'u "Access Denied"
+ile reddediyor; rapor 7.2, #35).
 
 - **Etkisi:** `sb_on_*` bulguları yalnızca birim testleri ve sahte kök
-  dizinlerle (#8) sınandı. Secure Boot açılınca bu kurulumun açılmaması
-  bekleniyor, ama bu da henüz denenmedi.
+  dizinlerle (#8) sınandı.
 - **Geçici çözüm:** yok.
 
-### 8. Canlı USB'de çekirdek dosyasının adı doğrulanmadı
+### 8. Canlı USB'de EFI bölümü incelenemez
 
-Canlı oturumda modül çekirdeği `/run/live/medium/live/` altında arar.
+Canlı oturumda çekirdek doğru bulunuyor (`/run/live/medium/live/vmlinuz`;
+#35, `docs/dogrulama.md`). Ama açılışta kullanılan shim ve GRUB
+`/run/live/medium/EFI/boot/` altında; yardımcı araç yalnızca
+`/boot/efi`'ye bakar (madde 2).
 
-- **Etkisi:** dosya orada farklı bir adla duruyorsa ve birden fazla aday
-  varsa çekirdek "bilinmiyor" (`unknown`) olur; çekirdek için
-  `check_unavailable` çıkar. Yanlış dosya okunmaz.
-- **Geçici çözüm:** doğrulama #7'de sürüyor.
+- **Etkisi:** canlı oturumda "EFI bölümünü de incele" düğmesi parola
+  ister, sonra "EFI bölümü bağlı değil" der; shim ve GRUB için
+  `check_unavailable` çıkar. Uyarı üretilmez, ama parola boşuna
+  sorulmuş olur (#35, yanlış alarm değerlendirmesi madde 7).
+- **Geçici çözüm:** sayfa her bulgunun altında "Bu bir canlı oturum,
+  kurulu sistem değil" notunu gösterir.
 
-### 9. Arayüz üzerinden uçtan uca test henüz yapılmadı
+### 9. Arayüz yalnızca sanal makinede denendi
 
-Modül gerçek Pardus'ta arayüz olmadan, Python'dan çağrılarak çalıştırıldı
-(`docs/pardus-dogrulama.md`; artık `python3 -m util.boothealth` ile tek
-komut, karar 7).
+"Önyükleme Sağlığı" sayfası, `pkexec` parola penceresi ve sistem
+raporundaki `boot_health.json` yeni kurulmuş bir Pardus 25.2 sanal
+makinesinde, hem kaynak koddan hem kurulu paketten denendi (rapor 6.3.4).
 
-- **Etkisi:** "Önyükleme Sağlığı" sayfası ve `pkexec` yetki penceresi
-  henüz gerçek sistemde denenmedi.
-- **Geçici çözüm:** arayüz (#10, #11) ve entegrasyon (#12) bitince
-  denenecek; bu madde o zaman güncellenecek.
+- **Etkisi:** gerçek donanımda ve GNOME sürümünde denenmedi. Küçük
+  ekranlarda (800×600) pardus-about penceresi büyütülmeden ekrana
+  sığmıyor; bu uygulamanın genel boyutundan kaynaklanıyor.
+- **Geçici çözüm:** pencere büyütülünce sayfa düzgün görünüyor.
 
 ## Kapsamdan çıkarılanlar
 
