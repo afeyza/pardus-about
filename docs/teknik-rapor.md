@@ -823,12 +823,12 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 
 ### 9.4 Gelecek çalışma
 
+- Kullanılabilirlik bulgularının giderilmesi ve gerçek kullanıcılarla
+  görev temelli deneme (7.4, `docs/kullanilabilirlik.md`).
 - Kriptografik imza doğrulaması (#21).
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
 - Test edilen kurulumdaki durumun Pardus'a bildirilmesi (#19).
-- Kullanılabilirlik bulgularının giderilmesi ve gerçek kullanıcılarla
-  görev temelli deneme (7.4, `docs/kullanilabilirlik.md`).
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 
