@@ -657,9 +657,13 @@ değiştirilerek denendi:
   shim yok" bilgisi; normal kullanıcı ve root aynı sonucu alıyor.
 - Dokuz maddeden beşi kural motorunda giderilmiş durumda (ör. Pardus'ta
   shim olmaması artık "kontrol yapılamadı" değil, ayrı bir bilgi).
-- İki madde sürüyor ve ayrı issue'larda ele alınıyor (`[issue
-  numaraları eklenecek]`): EFI bölümündeki GRUB bozuk ya da yoksa uyarı
-  verilmiyor; canlı oturumda kullanıcıdan boşuna parola isteniyor.
+- İki madde sürüyor. EFI bölümündeki GRUB bozuksa uyarı verilmiyor,
+  yalnızca "kontrol yapılamadı" bilgisi çıkıyor; bu,
+  `docs/bilinen-kisitlar.md`'de 10. bilinen hata olarak yazıldı ve teslim
+  süresi nedeniyle kod değiştirilmedi. GRUB dosyası hiç yoksa bilgi
+  düzeyinde kalması bilinçli (aynı madde). Canlı oturumda EFI bölümü bağlı
+  olmadığı hâlde kullanıcıdan parola isteniyor; bu, kullanılabilirlik
+  değerlendirmesinin de bulgusu (7.4).
 
 **Test ortamıyla ilgili bir not.** Ubuntu'nun "Secure Boot desteksiz"
 OVMF dosyası aslında Secure Boot destekli derlenmiş; bu dosyayla yapılan
@@ -669,7 +673,46 @@ bildirmişti (`mokutil` ile aynı).
 
 ### 7.4 Kullanılabilirlik değerlendirmesi (Kıvanç)
 
-> Yazılacak: #15'in bulguları (teknik testlerden ayrı).
+Bu bölüm teknik doğrulamadan ayrıdır: modülün doğru sonucu bulup
+bulmadığını değil, kullanıcının ekrandaki mesajdan ne olduğunu, ne
+yapması gerektiğini ve nasıl geri alacağını çıkarıp çıkaramadığını sınar.
+Ayrıntılar ve ekran görüntüleri `docs/kullanilabilirlik.md`'de.
+
+**Yöntem.** Altı görev ve başarı ölçütleri denemeden önce yazıldı
+(1 Aralık). Teslimden önce katılımcı bulunamadığı için plandaki ikinci
+yol, bilişsel adım adım değerlendirme yapıldı: arayüzü yazmamış bir üye
+her adımda "kullanıcı doğru şeyi yapmaya çalışır mı, doğru eylemi fark
+eder mi, eylemi sonuçla ilişkilendirir mi, ilerlediğini anlar mı?"
+sorularını yanıtladı. Gerçek kullanıcı gözlenmediği için süre ve
+tereddüt ölçülemedi. Sayfa kurulu Pardus 25.2 sanal makinesinde,
+değiştirilmeden, 13 sahte kök dizinin her biriyle açıldı
+(`tests/vm/ui_fixture.py`); parola penceresi gerçek `pkexec`
+penceresiydi.
+
+**Sonuç.** Altı görevin dördü başarılı, biri yardımla (canlı USB), biri
+kısmen (yardım istemek; kopyalanabilir özet, #22, yapılmadı). Önerilen
+adım ve geri alma satırları jargonsuz ve görevlerin çoğu yalnızca bu iki
+satırla çözülebiliyor: imzasız GRUB'da "Secure Boot'u açmayın",
+"Açtıysanız BIOS'tan yeniden kapatın". Parola penceresi amacını Türkçe
+söylüyor; kapatılınca kısmi sonuç ve nedeni sayfada kalıyor.
+
+**Bulgular** (önem: ciddi = yanlış sonuca varır ama kalıcı zarar yok;
+küçük = tereddüt):
+
+| Bulgu | Önem |
+|---|---|
+| Canlı oturumda ve Legacy kipte "EFI bölümünü de incele" öneriliyor ve parola isteniyor; sonuç değişmiyor | ciddi |
+| Parolasız ilk ekran Secure Boot hakkında bir şey söylemiyor; düğmeye basmayan kullanıcı uyarıyı görmez | ciddi |
+| Bozuk GRUB için "İşlem gerekmiyor" deniyor (bilinen hata 10) | ciddi |
+| "Sorun bulunmadı" simgesi Pardus'un temasında yok, bozuk görünüyor | küçük |
+| Bazı "Önerilen adım" satırları eylem değil ("Olduğu gibi bırakın", "bunu bilin") ama başlık "Bir adım öneriliyor" | küçük |
+| Parolanın yalnızca okumak için istendiği önceden söylenmiyor | küçük |
+| "BIOS'tan kapatın" adımı BIOS'a nasıl girileceğini söylemiyor; bulgu metinlerinde shim, MOK, SBAT gibi terimler var | küçük |
+
+Kritik bulgu (kullanıcının sistemini açılmaz bırakması) yok: Secure Boot
+açılırsa sistem açılmıyor, ama her uyarıda geri alma adımı yazılı.
+Teslim süresi nedeniyle bulgular için kod değiştirilmedi; 9.4'teki
+gelecek çalışmanın bir parçası.
 
 ## 8. Grup çalışması
 
@@ -784,6 +827,8 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
 - Test edilen kurulumdaki durumun Pardus'a bildirilmesi (#19).
+- Kullanılabilirlik bulgularının giderilmesi ve gerçek kullanıcılarla
+  görev temelli deneme (7.4, `docs/kullanilabilirlik.md`).
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 
