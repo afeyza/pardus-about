@@ -108,8 +108,8 @@ firmware değerleri `mokutil` ve doğrudan okumayla aynı çıktı
 
 Test edilen kurulumlarda imzalı bir zincir olmadığı için bu durum gerçek
 sistemde oluşmuyor. Secure Boot açılınca kurulu sistemin açılmadığı
-`pardus-installer` kurulumunda ölçüldü (firmware GRUB'u "Access Denied"
-ile reddediyor; rapor 7.2, #35).
+iki kurulum yönteminde de ölçüldü (firmware önyükleyiciyi "Access Denied"
+ile reddediyor; `docs/pardus-dogrulama.md`, Sonuç 5; rapor 7.2).
 
 - **Etkisi:** `sb_on_*` bulguları yalnızca birim testleri ve sahte kök
   dizinlerle (#8) sınandı.
