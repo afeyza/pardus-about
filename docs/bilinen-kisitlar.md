@@ -87,16 +87,19 @@ klasörleri `drwx------ root`). Yardımcı araç `pkexec` ile çalışır.
 
 ## Doğrulama sınırları
 
-### 6. Yalnızca sanal makinelerde ve iki kurulum yönteminde denendi
+### 6. Kurulu Pardus yalnızca sanal makinelerde denendi
 
-Gerçek sistem doğrulaması XFCE ISO'suyla, sanal makinelerde ve iki
+Kurulu sistem doğrulaması XFCE ISO'suyla, sanal makinelerde ve iki
 kurulum yöntemiyle yapıldı: Debian kurucusu (`docs/pardus-dogrulama.md`)
 ve `pardus-installer` (#35, `docs/dogrulama.md`). İkisinde de EFI
 bölümünde shim yok ve GRUB imzasız; EFI bölümünün izinleri, `mokutil`
-ve yedek önyükleyici kurucuya göre değişiyor.
+ve yedek önyükleyici kurucuya göre değişiyor. Gerçek donanımda (ASUS
+VivoBook X415EA) yalnızca canlı USB ile komut satırından denendi;
+firmware değerleri `mokutil` ve doğrudan okumayla aynı çıktı
+(`docs/pardus-dogrulama.md`, "Gerçek donanımda canlı USB").
 
-- **Etkisi:** GNOME sürümü, gerçek donanım ve Pardus'un başka sürümleri
-  denenmedi. Nedenin depo düzeyinde olması (boş `grub-efi-amd64-signed`
+- **Etkisi:** gerçek donanıma kurulu Pardus, GNOME sürümü ve Pardus'un
+  başka sürümleri denenmedi. Nedenin depo düzeyinde olması (boş `grub-efi-amd64-signed`
   paketi) aynı depoyu kullanan kurulumlarda da aynı durumu düşündürüyor,
   ama bu sınanmadı.
 - **Geçici çözüm:** yok.
@@ -105,8 +108,8 @@ ve yedek önyükleyici kurucuya göre değişiyor.
 
 Test edilen kurulumlarda imzalı bir zincir olmadığı için bu durum gerçek
 sistemde oluşmuyor. Secure Boot açılınca kurulu sistemin açılmadığı
-`pardus-installer` kurulumunda ölçüldü (firmware GRUB'u "Access Denied"
-ile reddediyor; rapor 7.2, #35).
+iki kurulum yönteminde de ölçüldü (firmware önyükleyiciyi "Access Denied"
+ile reddediyor; `docs/pardus-dogrulama.md`, Sonuç 5; rapor 7.2).
 
 - **Etkisi:** `sb_on_*` bulguları yalnızca birim testleri ve sahte kök
   dizinlerle (#8) sınandı.
