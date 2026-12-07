@@ -267,6 +267,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [mimari.md](mimari.md) | Dosya yapısı, bileşenler arası JSON şeması, mimari kararlar ve gerekçeleri |
 | [pardus-dogrulama.md](pardus-dogrulama.md) | Pardus 25.2 kurulumunda yapılan kontroller, komut çıktıları ve sonuçları (#7) |
 | [bilinen-kisitlar.md](bilinen-kisitlar.md) | Bilinen hatalar, eksikler ve kısıtlar; her birinin etkisi ve geçici çözümü (#27) |
+| [kullanilabilirlik.md](kullanilabilirlik.md) | Kullanılabilirlik değerlendirmesi (#15): denemeden önce yazılan görevler, bilişsel adım adım değerlendirmenin bulguları ve ekran görüntüleri |
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi (#19) ve Pardus Destek Ekibi'nin yanıtı (7 Aralık) |

@@ -651,9 +651,13 @@ değiştirilerek denendi:
   shim yok" bilgisi; normal kullanıcı ve root aynı sonucu alıyor.
 - Dokuz maddeden beşi kural motorunda giderilmiş durumda (ör. Pardus'ta
   shim olmaması artık "kontrol yapılamadı" değil, ayrı bir bilgi).
-- İki madde sürüyor ve ayrı issue'larda ele alınıyor (`[issue
-  numaraları eklenecek]`): EFI bölümündeki GRUB bozuk ya da yoksa uyarı
-  verilmiyor; canlı oturumda kullanıcıdan boşuna parola isteniyor.
+- İki madde sürüyor. EFI bölümündeki GRUB bozuksa uyarı verilmiyor,
+  yalnızca "kontrol yapılamadı" bilgisi çıkıyor; bu,
+  `docs/bilinen-kisitlar.md`'de 10. bilinen hata olarak yazıldı ve teslim
+  süresi nedeniyle kod değiştirilmedi. GRUB dosyası hiç yoksa bilgi
+  düzeyinde kalması bilinçli (aynı madde). Canlı oturumda EFI bölümü bağlı
+  olmadığı hâlde kullanıcıdan parola isteniyor; bu, kullanılabilirlik
+  değerlendirmesinin de bulgusu (7.4).
 
 **Test ortamıyla ilgili bir not.** Ubuntu'nun "Secure Boot desteksiz"
 OVMF dosyası aslında Secure Boot destekli derlenmiş; bu dosyayla yapılan
@@ -839,6 +843,8 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 
 ### 9.4 Gelecek çalışma
 
+- Kullanılabilirlik bulgularının giderilmesi ve gerçek kullanıcılarla
+  görev temelli deneme (7.4, `docs/kullanilabilirlik.md`).
 - Kriptografik imza doğrulaması (#21).
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
