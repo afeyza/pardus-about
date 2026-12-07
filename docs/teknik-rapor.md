@@ -679,22 +679,32 @@ yapması gerektiğini ve nasıl geri alacağını çıkarıp çıkaramadığın�
 Ayrıntılar ve ekran görüntüleri `docs/kullanilabilirlik.md`'de.
 
 **Yöntem.** Altı görev ve başarı ölçütleri denemeden önce yazıldı
-(1 Aralık). Teslimden önce katılımcı bulunamadığı için plandaki ikinci
-yol, bilişsel adım adım değerlendirme yapıldı: arayüzü yazmamış bir üye
-her adımda "kullanıcı doğru şeyi yapmaya çalışır mı, doğru eylemi fark
-eder mi, eylemi sonuçla ilişkilendirir mi, ilerlediğini anlar mı?"
-sorularını yanıtladı. Gerçek kullanıcı gözlenmediği için süre ve
-tereddüt ölçülemedi. Sayfa kurulu Pardus 25.2 sanal makinesinde,
-değiştirilmeden, 13 sahte kök dizinin her biriyle açıldı
-(`tests/vm/ui_fixture.py`); parola penceresi gerçek `pkexec`
-penceresiydi.
+(1 Aralık). Değerlendirme iki parçadan oluşur:
 
-**Sonuç.** Altı görevin dördü başarılı, biri yardımla (canlı USB), biri
-kısmen (yardım istemek; kopyalanabilir özet, #22, yapılmadı). Önerilen
-adım ve geri alma satırları jargonsuz ve görevlerin çoğu yalnızca bu iki
-satırla çözülebiliyor: imzasız GRUB'da "Secure Boot'u açmayın",
-"Açtıysanız BIOS'tan yeniden kapatın". Parola penceresi amacını Türkçe
-söylüyor; kapatılınca kısmi sonuç ve nedeni sayfada kalıyor.
+- **Bilişsel adım adım değerlendirme (Claude Code ile).** Sayfa kurulu
+  Pardus 25.2 sanal makinesinde, kodu değiştirilmeden, 13 sahte kök
+  dizinin her biriyle açıldı (`tests/vm/ui_fixture.py`); parola penceresi
+  gerçek `pkexec` penceresiydi. Alınan ekran görüntüleri üzerinden her
+  adımda "kullanıcı doğru şeyi yapmaya çalışır mı, doğru eylemi fark
+  eder mi, eylemi sonuçla ilişkilendirir mi, ilerlediğini anlar mı?"
+  soruları Claude Code ile yanıtlandı; bulguları ben okuyup onayladım
+  (10.2).
+- **Ekibin canlı denemesi.** Ekip arayüzü kendisi de gerçek bir Pardus
+  oturumunda baştan sona denedi: sayfa açılıyor, parolasız sonuç
+  geliyor, "EFI bölümünü de incele" ile parola penceresi açılıyor,
+  pencere kapatılınca kısmi sonuç kalıyor, parola girilince tam sonuç
+  geliyor. Arayüz beklendiği gibi çalışıyor.
+
+Gerçek, ekip dışından kullanıcılarla görev temelli deneme yapılamadı;
+bu yüzden süre ve tereddüt ölçülemedi.
+
+**Sonuç.** Adım adım değerlendirmede altı görevin dördü başarılı, biri
+yardımla (canlı USB), biri kısmen (yardım istemek; kopyalanabilir özet,
+#22, yapılmadı). Önerilen adım ve geri alma satırları jargonsuz ve
+görevlerin çoğu yalnızca bu iki satırla çözülebiliyor: imzasız GRUB'da
+"Secure Boot'u açmayın", "Açtıysanız BIOS'tan yeniden kapatın". Parola
+penceresi amacını Türkçe söylüyor; kapatılınca kısmi sonuç ve nedeni
+sayfada kalıyor.
 
 **Bulgular** (önem: ciddi = yanlış sonuca varır ama kalıcı zarar yok;
 küçük = tereddüt):
@@ -828,7 +838,9 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 - Kriptografik imza doğrulaması (#21).
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
-- Test edilen kurulumdaki durumun Pardus'a bildirilmesi (#19).
+- Pardus'un yanıtının takibi: durum 6 Aralık 2026'da Pardus forumunda
+  bildirildi (#19, `docs/pardus_bildirimi.md`; moderatör onayı bekliyor),
+  modül de Pardus'un deposuna önerildi (pardus/pardus-about#36).
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 
@@ -903,4 +915,22 @@ kodun sorumluluğu bana aittir.
 
 #### Kıvanç Taş
 
-> Yazılacak.
+Sorumlu olduğum işlerde (yardımcı araç ve polkit eylemi, test verisi,
+test ortamı ve doğrulama, kullanılabilirlik değerlendirmesi, teslim
+paketi) ve rapordaki bölümlerimde (3, 4.2, 6.2, 7.2, 7.3, 7.4, 10.1)
+Anthropic'in Claude modelini Claude Code aracılığıyla kullandım.
+
+Claude, başka bir makinede çalışan bir oturumda depoyu klonlayıp şunları
+yaptı: QEMU ve OVMF ile test sanal makinelerini kurdu ve Pardus 25.2'yi
+Pardus'un kendi kurucu motoruyla gözetimsiz kurdu; `tests/vm/` altındaki
+ölçüm betiklerini yazıp çalıştırdı; `docs/dogrulama.md`'ye eklenen
+ölçümleri ve Pardus'a bildirimin taslağını yazdı; #8'deki `.gitignore`
+sorununu buldu; dalları güncel `onyukleme-sagligi` üzerine taşıdı;
+rapordaki bölümlerimin taslağını yazdı. Kullanılabilirlik
+değerlendirmesinde (7.4) bilişsel adım adım değerlendirmeyi, arayüzün
+sanal makinede alınan ekran görüntüleri üzerinden Claude yaptı. 
+
+Claude'a GitHub hesabımı vermedim. Yaptığı değişiklikleri git bundle
+olarak kendi makineme aldım, okuyup kendim gönderdim; PR'ları
+ben açtım ve birleştirdim, takım arkadaşlarımın PR'larını (#47, #48) ben
+inceledim. Teslim edilen kodun ve metinlerin sorumluluğu bana aittir.
