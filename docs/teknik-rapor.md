@@ -485,8 +485,8 @@ Kullanılan üçüncü taraf bileşenler `docs/ucuncu_taraf.md`'de.
 | `src/util/SystemReportManager.py` | +21 | – | raporda `report.py`'nin çağrılması |
 | `po/tr.po` | +86 metin | (`test_messages`) | Türkçe çeviriler |
 
-Sayılar 6 Aralık 2026'daki `onyukleme-sagligi` dalına göredir
-(`a4df5a0`); bu dalda toplam 242 test geçiyor.
+Sayılar 7 Aralık 2026'daki `onyukleme-sagligi` dalına göredir
+(`569969f`); bu dalda toplam 249 test geçiyor.
 
 #### 6.3.2 Gerçekleştirim ayrıntıları
 
@@ -705,8 +705,9 @@ PR'larını Kıvanç, Kıvanç'ınkileri Sena, Sena'nınkileri Feyza inceledi.
 Teslime az kaldığı için 5 Aralık'ta grup kararıyla bu sıra kaldırıldı;
 o tarihten sonra bir PR'ı, açan kişi dışında o an müsait olan üye
 inceledi (`docs/README.md`). Uygulamada döngüsel düzen her zaman
-işlemedi. Feyza'nın PR'larının hepsi (#24, #28–#33 ve #36–#41) son
-haftada süre nedeniyle incelemesiz birleştirildi; bunlara birleşmiş hâlleriyle göz atılıp sorun
+işlemedi. Feyza'nın PR'larının hepsi (#24, #28–#33 ve #36–#41) ile
+Kıvanç'ın #34 ve #35 numaralı PR'ları son haftada süre nedeniyle
+incelemesiz birleştirildi; bunlara birleşmiş hâlleriyle göz atılıp sorun
 bulunursa yeni PR'la düzeltilmesi kararlaştırıldı. Kod incelemesinde
 bulunan sorunlar mimari belgeye numaralı kural olarak işlendi; örneğin
 kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
