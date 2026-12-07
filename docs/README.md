@@ -10,9 +10,6 @@ Bu dosya teslim paketinde kök `README.md` olarak yer alır
 özgün dosyasıdır ve değiştirilmez; projeye ait her belge `docs/`
 klasöründedir.
 
-> **Taslak (6 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
-> issue bitince doldurulacak.
-
 ## Ne yapıyor
 
 Secure Boot açıkken Pardus'un başlatılamaması (örneğin "Security
