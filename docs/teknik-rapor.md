@@ -778,7 +778,9 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 - Kriptografik imza doğrulaması (#21).
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
-- Test edilen kurulumdaki durumun Pardus'a bildirilmesi (#19).
+- Pardus'un yanıtının takibi: durum 6 Aralık 2026'da Pardus forumunda
+  bildirildi (#19, `docs/pardus_bildirimi.md`; moderatör onayı bekliyor),
+  modül de Pardus'un deposuna önerildi (pardus/pardus-about#36).
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 
