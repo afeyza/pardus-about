@@ -900,14 +900,42 @@ Her üye kendi beyanını kendisi yazar.
 
 #### Alime Feyza Şahin
 
-Sorumlu olduğum işlerde (teşhis modülü, birim testleri, belgeler) ve
-rapordaki bölümlerimde (4.1, 5, 6.1, 7.1, 9) Anthropic'in Claude modelini
-kullandım. Kodun, testlerin, belgelerin, rapor taslaklarının, PR
-açıklamalarının ve inceleme yorumlarının ilk sürümlerini Claude yazdı.
-Tasarım kararlarını ben verdim. Kodu ikinci bir görüş için OpenAI'ın
-ChatGPT modeline de incelettim; hangi yorumların uygulanacağına ben karar
-verdim. Pardus sanal makinesindeki bütün ölçümleri ben yaptım. Teslim
-edilen kodun ve metinlerin sorumluluğu bana aittir.
+Sorumlu olduğum işlerde (teşhis modülü, birim testleri, Pardus
+doğrulaması, belgeler) ve rapordaki bölümlerimde (4.1, 5, 6.1, 7.1, 9)
+Anthropic'in Claude modelini kullandım. Claude'a öneri belgesini, ders
+yönergelerini (Aşama 1 ve 2) ve görev listesini verdim. Claude, başka bir
+makinede çalışan bir oturumda depoyu inceleyerek şunların ilk sürümünü
+yazdı:
+
+- teşhis modülü (`pe.py`, `efivars.py`, `collect.py`, `rules.py`,
+  `check.py`, komut satırı girişi `__main__.py`) ve birim testleri;
+- `docs/mimari.md`, `docs/pardus-dogrulama.md`,
+  `docs/bilinen-kisitlar.md`, `docs/pardus_bildirimi.md`,
+  `docs/demo.md` ve README'deki ilgili bölümler;
+- bu raporun 4.1, 5, 6.1, 7.1 ve 9. bölümlerinin taslağı;
+- PR açıklamaları, takım arkadaşlarımın PR'ları için inceleme
+  yorumlarının taslağı ve Pardus forumuna gönderilen bildirimin metni;
+- anlatımlı videonun sahne metinleri.
+
+Anlatımlı videoda kesilen cümle sonlarının düzeltilmesini, bir ses
+bozukluğunun kesilmesini ve bekleme anlarının hızlandırılmasını da benim
+verdiğim ses kayıtları ve talimatlarla Claude yaptı.
+
+Claude'un çalıştığı ortamda Pardus yoktu; bu yüzden bütün ölçümleri ben
+yaptım. Pardus 25.2 sanal makinesini kurdum, Claude'un hazırladığı
+komutları çalıştırıp çıktıları ona verdim, Secure Boot açıkken sistemin
+açılmadığını gördüm ve kurulum yöntemini kayıtlardan belirledim. Gerçek
+donanımda (ASUS VivoBook) canlı USB ile modülü çalıştırdım. Çıktıların
+yorumunu Claude ile birlikte yaptık; sonuçları belgelere ben onayladıktan
+sonra işledik. Bildirimi foruma kendi hesabımla ben gönderdim.
+
+Tasarım kararlarını, kapsamı ve hangi önerilerin uygulanacağını ben
+belirledim. Kodu ikinci bir görüş için OpenAI'ın ChatGPT modeline de
+incelettim; hangi yorumların uygulanacağına ben karar verdim. Claude'a
+GitHub hesabımı vermedim. Yaptığı değişiklikleri git bundle olarak kendi
+makineme aldım, okuyup kendim gönderdim; PR'ları ben açtım ve
+birleştirdim, takım arkadaşlarımın PR'larını ben inceleyip onayladım.
+Teslim edilen kodun ve metinlerin sorumluluğu bana aittir.
 
 #### Sena Çoban
 
