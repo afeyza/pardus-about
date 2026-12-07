@@ -10,7 +10,7 @@ Bu dosya teslim paketinde kök `README.md` olarak yer alır
 özgün dosyasıdır ve değiştirilmez; projeye ait her belge `docs/`
 klasöründedir.
 
-> **Taslak (4 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
+> **Taslak (6 Aralık 2026).** `[BEKLİYOR #N]` ile işaretli yerler, o
 > issue bitince doldurulacak.
 
 ## Ne yapıyor
@@ -69,10 +69,6 @@ git switch onyukleme-sagligi
 Kaynak koddan çalıştırırken polkit eylemi kurulu olmadığı için EFI
 bölümü incelemesinde genel yönetici parolası penceresi açılır; işlev
 aynıdır.
-
-`[BEKLİYOR #25]` EFI bölümünü okuyan yardımcı araç
-(`src/BootHealthHelper.py`) birleşince bu adım tamamlanır; o zamana kadar
-`--esp` çalışmaz (`esp_error` boş olmaz).
 
 ### `.deb` paketiyle
 
@@ -211,8 +207,22 @@ Parola penceresi kapatılırsa (`esp_error: "cancelled"`) yalnızca
 
 ### Test verisi kipi
 
-`[BEKLİYOR #8]` Her bulgu senaryosu için hazırlanmış sahte kök dizinlerle
-(`tests/fixtures/roots/`) modülün çalıştırılması ve beklenen sonuçlar.
+Her bulgu senaryosu için `tests/fixtures/roots/` altında hazırlanmış bir
+sahte kök dizin var (#8); liste ve her senaryonun beklenen bulguları
+`tests/fixtures/roots/README.md`'de. Modül bu dizinlerle, gerçek sisteme
+dokunmadan çalıştırılabilir. Örneğin Secure Boot açık ve sağlıklı bir
+sistem (`src/` klasöründen):
+
+```bash
+R=../tests/fixtures/roots/sb_on_chain_ok
+python3 -c "import json; print(json.dumps(json.load(open('$R/expected.json'))['state']['esp']))" > /tmp/esp.json
+python3 -m util.boothealth --root $R/root --esp-json /tmp/esp.json --kernel-release 6.12.118+deb13-amd64
+```
+
+Beklenen sonuç: `"overall": "ok"`, bulgu `sb_on_chain_ok`. `R`'yi başka
+bir dizinle değiştirerek (ör. `setup_mode`, `sb_on_grub_changed`) diğer
+senaryolar denenebilir. EFI bölümü `--esp-json` ile verilir, çünkü
+`--esp` her zaman gerçek `/boot/efi`'yi okur (karar 7).
 
 ### Birim testleri
 
