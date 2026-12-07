@@ -780,6 +780,9 @@ kural 13–15 28 Kasım akşamki incelemeden sonra eklendi
   doğrulaması arayüz olmadan yapılabildi.
 - 3 Aralık'ta grup kararıyla üç isteğe bağlı işlev (#21, #22, #23) süre
   nedeniyle kapsamdan çıkarıldı (9.3).
+- Anlatımlı videonun (#20) ekran kayıtları alındı; her üye kendi
+  bölümünü seslendirdi. Video ders yönergesine göre tek kişinin
+  çekimiyle hazırlandı, iş bölümü bu bölümde belirtildi.
 
 **İletişim.** Günlük haberleşme ve hızlı sorular için bir WhatsApp grubu
 kullanıldı. İşle ilgili tartışmalar ve kod incelemeleri GitHub'da, ilgili
