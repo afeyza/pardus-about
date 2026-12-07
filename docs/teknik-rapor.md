@@ -57,7 +57,9 @@ nedeni Pardus deposundaki boş `grub-efi-amd64-signed` paketi. Bu
 kurulumda Secure Boot açılınca sistem açılmıyor (firmware "Access
 Denied" diyor; iki kurulum yönteminde ölçüldü), ama ne kurulum sırasında
 ne de kurulu sistemde bunu bildiren bir uyarı var
-(`docs/pardus-dogrulama.md`, "Sonuçlar").
+(`docs/pardus-dogrulama.md`, "Sonuçlar"). Pardus Destek Ekibi, Secure
+Boot'un Pardus'ta bilinçli olarak kapalı tutulduğunu doğruladı
+(`docs/pardus_bildirimi.md`).
 
 **Amaç.** pardus-about'a, önyükleme zincirini inceleyip sonucu Türkçe ve
 anlaşılır bir özet olarak gösteren, sisteme hiçbir şey yazmayan bir
@@ -840,9 +842,13 @@ Ayrıntılı liste, etkileri ve geçici çözümleriyle birlikte
 - Kriptografik imza doğrulaması (#21).
 - Firmware'in gerçekten açtığı dosyanın (`BootCurrent`) okunması; böylece
   sabit yollara bağımlılık kalkar.
-- Pardus'un yanıtının takibi: durum 6 Aralık 2026'da Pardus forumunda
-  bildirildi (#19, `docs/pardus_bildirimi.md`; moderatör onayı bekliyor),
-  modül de Pardus'un deposuna önerildi (pardus/pardus-about#36).
+- Pardus ile iş birliği: durum 6 Aralık 2026'da Pardus forumunda
+  bildirildi (#19, `docs/pardus_bildirimi.md`). Pardus Destek Ekibi
+  7 Aralık'ta Secure Boot'un bilinçli olarak kapalı tutulduğunu, Pardus
+  27'de de kapalı kalacağını ve yazılmakta olan yeni `pardus-installer`
+  için önerilene benzer bir özellik düşünüldüğünü bildirdi. Modül de
+  Pardus'un deposuna önerildi (pardus/pardus-about#36); yeni kurucu
+  çıktığında modülün kurallarının onunla birlikte sınanması gerekir.
 
 ## 10. Kaynaklar ve yapay zeka kullanımı
 

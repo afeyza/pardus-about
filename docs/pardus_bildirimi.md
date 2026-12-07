@@ -1,10 +1,18 @@
 # Pardus'a durum bildirimi (#19)
 
-Durum: **gönderildi (6 Aralık 2026).** Aşağıdaki metin Pardus forumunda
-(forum.pardus.org.tr, Genel → Geri Bildirim) yeni konu olarak gönderildi;
-yeni hesap olduğu için moderatör onayı bekliyor. Onaylanınca bağlantısı
-buraya eklenecek. Diğer resmi kanal: `talep.pardus.org.tr`
-(`/etc/os-release`: `BUG_REPORT_URL`).
+Durum: **gönderildi ve yanıtlandı.** Aşağıdaki metin 6 Aralık 2026'da
+Pardus forumunda (Genel → Geri Bildirim) yeni konu olarak gönderildi,
+7 Aralık sabahı moderatör onayıyla yayımlandı:
+https://forum.pardus.org.tr/t/pardus-25-2-grub-efi-amd64-signed-paketi-imzali-grub-icermiyor-secure-boot-acikken-onyukleme-durumu/33897
+
+**Pardus'un yanıtı (7 Aralık 2026, Pardus Destek Ekibi, forum
+yöneticisi):** Secure Boot Pardus'ta bilinçli olarak kapalı tutuluyor ve
+Pardus 27'de de kapalı olacak. Yeni bir `pardus-installer` yazılıyor ve
+bildirimde önerilene benzer bir özellik düşünülüyor.
+
+Bu yanıt, aşağıdaki ilk sorunun ("bilinçli bir tercih mi?") cevabıdır;
+`docs/pardus-dogrulama.md`'de çıkarım olarak yazılan gerekçe böylece
+Pardus tarafından doğrulandı.
 
 Dil, 19 Ekim kararına göre "hata" değil "tespit edilen durum"dur.
 

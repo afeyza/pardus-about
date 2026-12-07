@@ -225,8 +225,10 @@ değil, "test edilen Pardus 25.2 kurulumunda" denmeli.
    Olası neden (doğrulanmadı): Pardus GRUB'a kendi değişikliklerini
    uyguluyor (ISO'daki GRUB'un SBAT bölümünde `grub.pardus` satırı var);
    değiştirilmiş GRUB'u Debian imzalayamaz. Paketin açıklaması ("Dummy
-   package") bilinçli bir tercihe işaret ediyor, ama Pardus'un bunu
-   açıklayan resmi bir belgesi bulunamadı; gerekçe bir çıkarımdır.
+   package") bilinçli bir tercihe işaret ediyordu; 7 Aralık'ta Pardus
+   Destek Ekibi, Secure Boot'un Pardus'ta bilinçli olarak kapalı
+   tutulduğunu forumda doğruladı (`docs/pardus_bildirimi.md`). Bu
+   tercihin teknik gerekçesi (yukarıdaki olası neden) ise açıklanmadı.
 4. **Güncellemeler bunu düzeltmiyor.** Tam güncellemeden sonra GRUB
    ESP'ye yeniden kuruldu ama yine imzasız ve shim'siz; depodaki aday
    paket de değişmedi. GRUB'a elle yapılan bir müdahalenin ilk GRUB
