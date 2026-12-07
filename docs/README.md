@@ -272,7 +272,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [bilinen-kisitlar.md](bilinen-kisitlar.md) | Bilinen hatalar, eksikler ve kısıtlar; her birinin etkisi ve geçici çözümü (#27) |
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
-| [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi (#19); 6 Aralık'ta Pardus forumuna gönderildi |
+| [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi (#19) ve Pardus Destek Ekibi'nin yanıtı (7 Aralık) |
 | [demo.md](demo.md) | Video ve sözlü sunum için demo kılavuzu: sahneler, beklenen ekran çıktısı ve yedek plan (#18) |
 
 ## Dallar
