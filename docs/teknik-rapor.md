@@ -458,12 +458,17 @@ yapısını (`source_code/`, `README.md`, `technical_report.pdf`,
 `VIDEO_LINK.txt`) tek komutla üretir. Kaynak kod `git archive` ile
 alındığı için yalnızca commit'lenmiş dosyalar girer; `.git`,
 `__pycache__` ve derleme çıktıları girmez. Zaman damgaları commit'ten
-alınır, aynı commit her zaman bayt bayt aynı zip'i verir. Taslak paket
-temiz bir Pardus 25.2 kapsayıcısında açıldı ve testler oradan geçti.
-Kullanılan üçüncü taraf bileşenler `docs/ucuncu_taraf.md`'de.
+alınır, aynı commit her zaman bayt bayt aynı zip'i verir. Kullanılan
+üçüncü taraf bileşenler `docs/ucuncu_taraf.md`'de.
 
-> Yazılacak: son paketin üretildiği commit ve UZAK'a yükleme (#26, #20
-> bitince).
+Paket, bütün PR'lar birleştikten sonra `onyukleme-sagligi` dalının son
+commit'inden üretilir; rapor PDF'i ve `VIDEO_LINK.txt` yanına eklenir
+(`python3 scripts/teslim.py`). 6 Aralık'taki taslak paket (296 kaynak
+dosya, 2,8 MB) başka bir makinede `unzip` ile açıldı ve 249 testin hepsi
+oradan geçti. Python'un `zipfile` modülüyle açıldığında dosya izinleri
+korunmuyor; yardımcı aracın çalıştırılabilir olmasını sınayan test o
+zaman başarısız oluyor. Bu yüzden README zip'in `unzip` ya da dosya
+yöneticisiyle açılmasını söylüyor. Zip'i UZAK'a Feyza yükler (#26).
 
 ### 6.3 Arayüz, mesajlar, sistem raporu ve paket (Sena)
 

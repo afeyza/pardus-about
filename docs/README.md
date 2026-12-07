@@ -269,6 +269,7 @@ kapanır. O issue'yu bekleyen biri varsa açıklamada etiketlenir
 | [bilinen-kisitlar.md](bilinen-kisitlar.md) | Bilinen hatalar, eksikler ve kısıtlar; her birinin etkisi ve geçici çözümü (#27) |
 | [kullanilabilirlik.md](kullanilabilirlik.md) | Kullanılabilirlik değerlendirmesi (#15): denemeden önce yazılan görevler, bilişsel adım adım değerlendirmenin bulguları ve ekran görüntüleri |
 | [teknik-rapor.md](teknik-rapor.md) | Teslim edilecek teknik raporun kaynağı; on başlık ve her başlığın sorumlusu (#20). Öğrenci numaraları yalnızca PDF'te. |
+| [ucuncu_taraf.md](ucuncu_taraf.md) | Kullanılan üçüncü taraf bileşenler ve lisansları |
 | [dogrulama.md](dogrulama.md) | Test ortamı, kurulu sistem doğrulamaları (#7), araç karşılaştırması ve başarısızlık testleri (#14) |
 | [pardus_bildirimi.md](pardus_bildirimi.md) | Pardus'a durum bildirimi (#19) ve Pardus Destek Ekibi'nin yanıtı (7 Aralık) |
 | [demo.md](demo.md) | Video ve sözlü sunum için demo kılavuzu: sahneler, beklenen ekran çıktısı ve yedek plan (#18) |
@@ -294,3 +295,17 @@ Pardus'un kodlama kurallarına uyulur (kök `README.md` sonundaki bölüm):
 ## Lisans
 
 Özgün proje gibi GPL-3.0 (kök dizindeki `LICENSE`).
+
+## Teslim paketi
+
+```bash
+python3 scripts/teslim.py            # dist/OnyuklemeSagligi.zip
+python3 scripts/teslim.py --draft    # rapor ya da video bağlantısı henüz yoksa
+```
+
+Paket `HEAD`'deki commit'lenmiş dosyalardan üretilir (`source_code/`);
+`README.md`, `technical_report.pdf` ve `VIDEO_LINK.txt` yanına eklenir.
+Zip'i `unzip` ya da dosya yöneticisiyle açın: Python'un `zipfile`
+modülü dosya izinlerini korumaz ve `src/BootHealthHelper.py`
+çalıştırılabilir olmaz.
+Ayrıntılar: `python3 scripts/teslim.py --help`.
