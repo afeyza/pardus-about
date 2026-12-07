@@ -1,0 +1,24 @@
+## run 1 rc=126
+-- stderr
+Error executing command as another user: Request dismissed
+-- stdout
+
+## run 2 rc=0
+-- stderr
+-- stdout
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}
+
+## run 3 rc=0
+-- stderr
+-- stdout
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}
+
+## run 5 rc=0
+-- stderr
+-- stdout
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}
+
+## run 6 rc=0
+-- stderr
+-- stdout
+{"path": "/boot/efi", "files": [{"role": "shim", "path": "/boot/efi/EFI/pardus/shimx64.efi", "status": "missing", "pe": null}, {"role": "grub", "path": "/boot/efi/EFI/pardus/grubx64.efi", "status": "ok", "pe": {"signed": false, "signature_count": 0, "authenticode_sha256": "9e121a6e5a22bb01568e5e4e32479f9713d66633316c34a4ab20315a791eca91", "sbat": null, "vendor_cert_present": null}}, {"role": "fallback", "path": "/boot/efi/EFI/BOOT/BOOTX64.EFI", "status": "missing", "pe": null}], "errors": []}

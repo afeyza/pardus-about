@@ -1,0 +1,9 @@
+ii  fwupd          2.0.20-1~deb13u1 amd64        Firmware update daemon
+active
+Boşta…: 0%
+compile   info.libusb                   1.0.28
+compile   org.freedesktop.fwupd         2.0.20
+## security (user)
+Boşta…: 0%
+HSI unavailable for unprivileged hypervisor
+## security --json HSI

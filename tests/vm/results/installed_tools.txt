@@ -1,0 +1,12 @@
+mokutil: dpkg-query: mokutil ile eşleşen bir paket bulunamadı
+sbsigntool: dpkg-query: sbsigntool ile eşleşen bir paket bulunamadı
+pesign: dpkg-query: pesign ile eşleşen bir paket bulunamadı
+efibootmgr: install ok installed 18-2
+fwupd: dpkg-query: fwupd ile eşleşen bir paket bulunamadı
+systemd-boot: unknown ok not-installed 
+systemd: install ok installed 257.13-1~deb13u1
+mokutil -> yok
+sbverify -> yok
+efibootmgr -> /usr/bin/efibootmgr
+bootctl -> yok
+fwupdmgr -> yok

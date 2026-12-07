@@ -1,0 +1,25 @@
+## installed
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/efi/EFI/pardus/grubx64.efi
+## packaged EFI images (dpkg -S owner)
+b25ba11151c1561b8b61a4efecfccab61644e68a54eeb7704b9713a043a97fe4  /usr/lib/grub/x86_64-efi/monolithic/grubnetx64.efi [grub-efi-amd64-unsigned]
+e57b5e8aec0bd19693db4a797bd13dea3e2e4c145713b331813838eb5aa63016  /usr/lib/grub/x86_64-efi/monolithic/grubnetx64-installer.efi [grub-efi-amd64-unsigned]
+0259ef21f4c4f715347b1c3b10fb3f6100d89dbecf796ee26fefaee98b02e935  /usr/lib/grub/x86_64-efi/monolithic/gcdx64.efi [grub-efi-amd64-unsigned]
+ef02b99e18268251f173c7bcff5302f0fa1eec1e099f28355c4b969b1ee866a3  /usr/lib/grub/x86_64-efi/monolithic/grubx64.efi [grub-efi-amd64-unsigned]
+## signed grub dir (grub-install secure-boot switch)
+ls: '/usr/lib/grub/x86_64-efi-signed' ögesine erişilemedi: Böyle bir dosya ya da dizin yok
+## md5sums of package-owned grub EFI files
+91752e43c23a9876e074605c84c174e8  usr/lib/grub/x86_64-efi/monolithic/gcdx64.efi
+b5dbd48a1e0fef5d603205c014c196d7  usr/lib/grub/x86_64-efi/monolithic/grubnetx64-installer.efi
+8cbacc8918721ac691f40cd3ada49f08  usr/lib/grub/x86_64-efi/monolithic/grubnetx64.efi
+21c5892cd707da122f96a0a390018545  usr/lib/grub/x86_64-efi/monolithic/grubx64.efi
+## grub-install version
+'grub-install' komutu aşağıdaki yerlerde uygulanabilir
+ * /sbin/grub-install
+ * /usr/sbin/grub-install
+Komut konumlandırılamıyor çünkü '/usr/sbin:/sbin' PATH ortam değişkenlerine dahil edilmemiş.
+Bu büyük olasılıkla kullanıcı hesabınızla ilgili idari ayrıcalıkların eksikliği nedeniyle gerçekleşmiştir.
+grub-install: komut bulunamadı
+## core image modules (grub-install log)
+280
+-rw-r--r-- 1 root root 147456 Ara  3 17:08 /boot/grub/x86_64-efi/core.efi
+349f0e4e433f7432f31ef973511ab12cd4f779b5044c49a6c9891da6effc7d9a  /boot/grub/x86_64-efi/core.efi
